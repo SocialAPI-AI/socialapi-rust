@@ -20,7 +20,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-Every endpoint is a method of the client, with a typed request and response. Each method also has a `_builder` form, which takes optional parameters one by one. The API reference is at [docs.social-api.ai](https://docs.social-api.ai).
+Every endpoint is a method of the client, with a typed request and response. Many methods also have a `_builder` form, such as `connect_account_builder`, where you set only the parameters you need. The API reference is at [docs.social-api.ai](https://docs.social-api.ai).
 
 An enum value that this version does not know decodes as `Custom`, with its text.
 
