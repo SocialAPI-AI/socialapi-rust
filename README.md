@@ -82,7 +82,8 @@ Pass the raw request body, before JSON parsing. `HeaderMap` comes from the `http
 
 Publishing is off until the repository variable `PUBLISH` is `true`. crates.io accepts trusted publishing only for a crate that already exists, so publish the first version by hand:
 
-1. On an up-to-date `main`, run `cargo publish --locked` with a crates.io API token.
-2. Tag that commit and push the tag: `git tag -a v0.1.0 -m v0.1.0`, then `git push origin v0.1.0`. The workflow works out the next version from the last tag.
-3. On crates.io, open the crate's settings and add a trusted publisher: repository `SocialAPI-AI/socialapi-rust`, workflow `release.yml`.
-4. Set the repository variable `PUBLISH` to `true`, and revoke the token.
+1. In this README, replace the sentence that says the crate is not published, and the git install command below it, with `cargo add socialapi`. crates.io shows this file as the page of the crate, and a published version cannot be changed. Commit the edit and push it to `main`.
+2. On that commit, run `cargo publish --locked` with a crates.io API token.
+3. Tag the same commit and push the tag: `git tag -a v0.1.0 -m v0.1.0`, then `git push origin v0.1.0`. The workflow works out the next version from the last tag.
+4. On crates.io, open the crate's settings and add a trusted publisher: repository `SocialAPI-AI/socialapi-rust`, workflow `release.yml`.
+5. Set the repository variable `PUBLISH` to `true`, and revoke the token.
