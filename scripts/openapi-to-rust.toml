@@ -1,0 +1,26 @@
+# Copied to .tools/config.toml by generate.sh: the paths are relative to .tools.
+[generator]
+spec_path = "spec.json"
+output_dir = "../src/generated"
+module_name = "generated"
+# A new response or request field does not break a caller's struct literal or pattern.
+non_exhaustive_models = true
+
+# Plain methods need None::<&str> for every optional parameter left out; the builders do not.
+[generator.builders]
+enabled = true
+threshold = 0
+
+[features]
+enable_async_client = true
+
+[http_client]
+base_url = "https://api.social-api.ai/v1"
+
+# No [http_client.retry]: it repeats a POST, which would send a reply twice.
+[http_client.tracing]
+enabled = false
+
+[http_client.auth]
+type = "Bearer"
+header_name = "Authorization"
