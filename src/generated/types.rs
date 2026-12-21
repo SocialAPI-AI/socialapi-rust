@@ -2615,6 +2615,8 @@ Meaningful only when SupportsPlatformAttachmentID is true.*/
     pub supports_mixed_media: bool,
     pub supports_platform_attachment_id: bool,
     pub text: TextConstraints,
+    ///Which video cover options SocialAPI sends to the platform on a video post.
+    pub video_cover: VideoCoverConstraints,
 }
 impl PlatformConstraints {
     /// Construct this model with every required field.
@@ -2626,6 +2628,7 @@ impl PlatformConstraints {
         supports_mixed_media: bool,
         supports_platform_attachment_id: bool,
         text: TextConstraints,
+        video_cover: VideoCoverConstraints,
     ) -> Self {
         Self {
             carousel,
@@ -2634,7 +2637,23 @@ impl PlatformConstraints {
             supports_mixed_media,
             supports_platform_attachment_id,
             text,
+            video_cover,
         }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct VideoCoverConstraints {
+    ///Frame is true when `video_cover_timestamp_ms` (a frame of the video) is sent to the platform.
+    pub frame: bool,
+    ///Image is true when `cover_url` (a cover image) is sent to the platform.
+    pub image: bool,
+}
+impl VideoCoverConstraints {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(frame: bool, image: bool) -> Self {
+        Self { frame, image }
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -10546,6 +10565,221 @@ impl AdLeadField {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
+pub struct AdKeywordsResponse {
+    pub data: Vec<AdKeyword>,
+    pub pagination: PaginationInfo,
+}
+impl AdKeywordsResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<AdKeyword>, pagination: PaginationInfo) -> Self {
+        Self { data, pagination }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct AdKeywordUpdate {
+    ///Highest price for one click, in the account currency. Google Ads uses it only when the campaign's bidding strategy takes keyword bids.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bid_amount: Option<String>,
+    ///active or paused.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<AdStatus>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct AdKeywordInput {
+    ///Required for a keyword. For a negative keyword, send ad_set_id or campaign_id.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ad_set_id: Option<String>,
+    ///Highest price for one click, in the account currency. Google Ads uses it only when the campaign's bidding strategy takes keyword bids. Not for a negative keyword.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bid_amount: Option<String>,
+    ///Negative keywords only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub campaign_id: Option<String>,
+    pub match_type: AdKeywordMatchType,
+    ///True to stop ads from showing on matching searches.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub negative: Option<bool>,
+    ///active or paused, default paused. Not for a negative keyword.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<AdStatus>,
+    ///At most 80 characters and 10 words.
+    pub text: String,
+}
+impl AdKeywordInput {
+    /// Construct this request with every required wire field.
+    pub fn new(match_type: AdKeywordMatchType, text: String) -> Self {
+        Self {
+            match_type,
+            text,
+            ad_set_id: None,
+            bid_amount: None,
+            campaign_id: None,
+            negative: None,
+            status: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(
+        match_type: AdKeywordMatchType,
+        text: String,
+    ) -> AdKeywordInputBuilder {
+        AdKeywordInputBuilder::new(match_type, text)
+    }
+}
+///Dependency-free builder for [`AdKeywordInput`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct AdKeywordInputBuilder {
+    value: AdKeywordInput,
+}
+impl AdKeywordInputBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(match_type: AdKeywordMatchType, text: String) -> Self {
+        Self {
+            value: AdKeywordInput::new(match_type, text),
+        }
+    }
+    #[doc = concat!("Set the optional `", "ad_set_id", "` request field.")]
+    pub fn ad_set_id(mut self, ad_set_id: String) -> Self {
+        self.value.ad_set_id = Some(ad_set_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "bid_amount", "` request field.")]
+    pub fn bid_amount(mut self, bid_amount: String) -> Self {
+        self.value.bid_amount = Some(bid_amount);
+        self
+    }
+    #[doc = concat!("Set the optional `", "campaign_id", "` request field.")]
+    pub fn campaign_id(mut self, campaign_id: String) -> Self {
+        self.value.campaign_id = Some(campaign_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "negative", "` request field.")]
+    pub fn negative(mut self, negative: bool) -> Self {
+        self.value.negative = Some(negative);
+        self
+    }
+    #[doc = concat!("Set the optional `", "status", "` request field.")]
+    pub fn status(mut self, status: AdStatus) -> Self {
+        self.value.status = Some(status);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> AdKeywordInput {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct AdKeyword {
+    ///Absent for a negative keyword that belongs to a campaign.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ad_set_id: Option<String>,
+    ///The keyword's own bid, in the account currency. Absent when the keyword has none and uses the bid of its ad set.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bid_amount: Option<String>,
+    ///The campaign the keyword is in, directly or through its ad set.
+    pub campaign_id: String,
+    pub id: String,
+    pub match_type: AdKeywordMatchType,
+    pub negative: bool,
+    ///Absent for a negative keyword.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub platform_status: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub raw: Option<AdKeywordRaw>,
+    ///Absent for a negative keyword.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<AdStatus>,
+    pub text: String,
+}
+impl AdKeyword {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        campaign_id: String,
+        id: String,
+        match_type: AdKeywordMatchType,
+        negative: bool,
+        text: String,
+    ) -> Self {
+        Self {
+            campaign_id,
+            id,
+            match_type,
+            negative,
+            text,
+            ad_set_id: None,
+            bid_amount: None,
+            platform_status: None,
+            raw: None,
+            status: None,
+        }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct AdKeywordRaw {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AdKeywordMatchType {
+    Exact,
+    Phrase,
+    Broad,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for AdKeywordMatchType {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "exact" => Ok(AdKeywordMatchType::Exact),
+            "phrase" => Ok(AdKeywordMatchType::Phrase),
+            "broad" => Ok(AdKeywordMatchType::Broad),
+            _ => Ok(AdKeywordMatchType::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for AdKeywordMatchType {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl AdKeywordMatchType {
+    pub fn as_str(&self) -> &str {
+        match self {
+            AdKeywordMatchType::Exact => "exact",
+            AdKeywordMatchType::Phrase => "phrase",
+            AdKeywordMatchType::Broad => "broad",
+            AdKeywordMatchType::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for AdKeywordMatchType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for AdKeywordMatchType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
 pub struct AdInsightsResponse {
     pub data: Vec<AdInsightsRecord>,
 }
@@ -11402,6 +11636,115 @@ impl AsRef<str> for AdAudienceType {
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
 pub struct AdAudienceRaw {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct AdAssetsResponse {
+    pub data: Vec<AdAsset>,
+}
+impl AdAssetsResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<AdAsset>) -> Self {
+        Self { data }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct AdAsset {
+    ///The value the other ads routes take, for example as options.page_id, options.identity_id or destination_id.
+    pub id: String,
+    pub name: String,
+    ///The Facebook Page an Instagram account is connected to.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parent_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub raw: Option<AdAssetRaw>,
+    ///The identity_type of a TikTok identity, for example TT_USER.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subtype: Option<String>,
+    pub r#type: AdAssetType,
+}
+impl AdAsset {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(id: String, name: String, r#type: AdAssetType) -> Self {
+        Self {
+            id,
+            name,
+            r#type,
+            parent_id: None,
+            raw: None,
+            subtype: None,
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AdAssetType {
+    Page,
+    InstagramAccount,
+    Dataset,
+    Identity,
+    ConversionAction,
+    Business,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for AdAssetType {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "page" => Ok(AdAssetType::Page),
+            "instagram_account" => Ok(AdAssetType::InstagramAccount),
+            "dataset" => Ok(AdAssetType::Dataset),
+            "identity" => Ok(AdAssetType::Identity),
+            "conversion_action" => Ok(AdAssetType::ConversionAction),
+            "business" => Ok(AdAssetType::Business),
+            _ => Ok(AdAssetType::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for AdAssetType {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl AdAssetType {
+    pub fn as_str(&self) -> &str {
+        match self {
+            AdAssetType::Page => "page",
+            AdAssetType::InstagramAccount => "instagram_account",
+            AdAssetType::Dataset => "dataset",
+            AdAssetType::Identity => "identity",
+            AdAssetType::ConversionAction => "conversion_action",
+            AdAssetType::Business => "business",
+            AdAssetType::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for AdAssetType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for AdAssetType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct AdAssetRaw {
     /// Additional properties matching the spec's
     /// `additionalProperties` value schema.
     #[serde(flatten)]

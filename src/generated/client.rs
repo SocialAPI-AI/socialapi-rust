@@ -385,6 +385,44 @@ impl AsRef<str> for ImportPostsDryRun {
         self.as_str()
     }
 }
+///Allowed values for the `type` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListAdAssetsType {
+    #[serde(rename = "page")]
+    Page,
+    #[serde(rename = "instagram_account")]
+    InstagramAccount,
+    #[serde(rename = "dataset")]
+    Dataset,
+    #[serde(rename = "identity")]
+    Identity,
+    #[serde(rename = "conversion_action")]
+    ConversionAction,
+    #[serde(rename = "business")]
+    Business,
+}
+impl ListAdAssetsType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Page => "page",
+            Self::InstagramAccount => "instagram_account",
+            Self::Dataset => "dataset",
+            Self::Identity => "identity",
+            Self::ConversionAction => "conversion_action",
+            Self::Business => "business",
+        }
+    }
+}
+impl std::fmt::Display for ListAdAssetsType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListAdAssetsType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 ///Allowed values for the `status` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum ListConversationsStatus {
@@ -575,6 +613,11 @@ pub enum CreateAdCampaignApiError {
 pub enum CreateAdCreativeApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `createAdKeyword`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateAdKeywordApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `createAdSet`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateAdSetApiError {
@@ -664,6 +707,11 @@ pub enum DeleteAdCampaignApiError {
 ///Typed error responses for `deleteAdCreative`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteAdCreativeApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `deleteAdKeyword`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteAdKeywordApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `deleteAdSet`. One variant per declared non-2xx response.
@@ -1026,6 +1074,11 @@ pub enum ListAccountPagesApiError {
 pub enum ListAccountsApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `listAdAssets`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListAdAssetsApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `listAdAudiences`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListAdAudiencesApiError {
@@ -1039,6 +1092,11 @@ pub enum ListAdCampaignsApiError {
 ///Typed error responses for `listAdCreatives`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListAdCreativesApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listAdKeywords`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListAdKeywordsApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `listAdLeadForms`. One variant per declared non-2xx response.
@@ -1465,6 +1523,11 @@ pub enum UpdateAdAudienceApiError {
 ///Typed error responses for `updateAdCampaign`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateAdCampaignApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `updateAdKeyword`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateAdKeywordApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `updateAdSet`. One variant per declared non-2xx response.
@@ -2042,6 +2105,55 @@ impl<'a> CreateAdCreativeBuilder<'a> {
     /// Send the request through the existing flat operation method.
     pub async fn send(self) -> Result<AdCreative, ApiOpError<CreateAdCreativeApiError>> {
         self.client.create_ad_creative(self.account_id, self.request).await
+    }
+}
+#[doc = concat!("Additive request builder for `", "createAdKeyword", "`.")]
+#[must_use]
+pub struct CreateAdKeywordBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    request: AdKeywordInput,
+}
+impl<'a> CreateAdKeywordBuilder<'a> {
+    /// Replace the complete request body.
+    #[must_use]
+    pub fn request(mut self, request: AdKeywordInput) -> Self {
+        self.request = request;
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "ad_set_id", "`.")]
+    #[must_use]
+    pub fn ad_set_id(mut self, ad_set_id: String) -> Self {
+        self.request.ad_set_id = Some(ad_set_id);
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "bid_amount", "`.")]
+    #[must_use]
+    pub fn bid_amount(mut self, bid_amount: String) -> Self {
+        self.request.bid_amount = Some(bid_amount);
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "campaign_id", "`.")]
+    #[must_use]
+    pub fn campaign_id(mut self, campaign_id: String) -> Self {
+        self.request.campaign_id = Some(campaign_id);
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "negative", "`.")]
+    #[must_use]
+    pub fn negative(mut self, negative: bool) -> Self {
+        self.request.negative = Some(negative);
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "status", "`.")]
+    #[must_use]
+    pub fn status(mut self, status: AdStatus) -> Self {
+        self.request.status = Some(status);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(self) -> Result<AdKeyword, ApiOpError<CreateAdKeywordApiError>> {
+        self.client.create_ad_keyword(self.account_id, self.request).await
     }
 }
 #[doc = concat!("Additive request builder for `", "createAdSet", "`.")]
@@ -3310,6 +3422,56 @@ impl<'a> ListAdCreativesBuilder<'a> {
         self,
     ) -> Result<AdCreativesResponse, ApiOpError<ListAdCreativesApiError>> {
         self.client.list_ad_creatives(self.account_id, self.limit, self.cursor).await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listAdKeywords", "`.")]
+#[must_use]
+pub struct ListAdKeywordsBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    campaign_id: Option<String>,
+    ad_set_id: Option<String>,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListAdKeywordsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "campaign_id", "` operation parameter.")]
+    #[must_use]
+    pub fn campaign_id(mut self, campaign_id: impl Into<String>) -> Self {
+        self.campaign_id = Some(campaign_id.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "ad_set_id", "` operation parameter.")]
+    #[must_use]
+    pub fn ad_set_id(mut self, ad_set_id: impl Into<String>) -> Self {
+        self.ad_set_id = Some(ad_set_id.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<AdKeywordsResponse, ApiOpError<ListAdKeywordsApiError>> {
+        self.client
+            .list_ad_keywords(
+                self.account_id,
+                self.campaign_id,
+                self.ad_set_id,
+                self.limit,
+                self.cursor,
+            )
+            .await
     }
 }
 #[doc = concat!("Additive request builder for `", "listAdLeadForms", "`.")]
@@ -5204,6 +5366,40 @@ impl<'a> UpdateAdCampaignBuilder<'a> {
     pub async fn send(self) -> Result<AdCampaign, ApiOpError<UpdateAdCampaignApiError>> {
         self.client
             .update_ad_campaign(self.account_id, self.campaign_id, self.request)
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "updateAdKeyword", "`.")]
+#[must_use]
+pub struct UpdateAdKeywordBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    keyword_id: String,
+    request: AdKeywordUpdate,
+}
+impl<'a> UpdateAdKeywordBuilder<'a> {
+    /// Replace the complete request body.
+    #[must_use]
+    pub fn request(mut self, request: AdKeywordUpdate) -> Self {
+        self.request = request;
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "bid_amount", "`.")]
+    #[must_use]
+    pub fn bid_amount(mut self, bid_amount: String) -> Self {
+        self.request.bid_amount = Some(bid_amount);
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "status", "`.")]
+    #[must_use]
+    pub fn status(mut self, status: AdStatus) -> Self {
+        self.request.status = Some(status);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(self) -> Result<AdKeyword, ApiOpError<UpdateAdKeywordApiError>> {
+        self.client
+            .update_ad_keyword(self.account_id, self.keyword_id, self.request)
             .await
     }
 }
@@ -7475,6 +7671,107 @@ impl HttpClient {
             )
         }
     }
+    /// Add keyword
+    ///
+    /// Adds a keyword to an ad set, or a negative keyword to an ad set or a campaign. A keyword needs `ad_set_id` and is created paused unless `status` is `active`. For a negative keyword, set `negative` to true and send `ad_set_id` or `campaign_id`, without `status` or `bid_amount`. `text` takes at most 80 characters and 10 words, and none of these characters: @ % ^ ! ( ) = { } ; ~ ` < > ? \ |. An asterisk is accepted in negative keywords only. `google_ads` accounts only. No credit cost.
+    ///
+    /// `POST /accounts/{account_id}/ads/keywords`
+    pub async fn create_ad_keyword(
+        &self,
+        account_id: impl AsRef<str>,
+        request: AdKeywordInput,
+    ) -> Result<AdKeyword, ApiOpError<CreateAdKeywordApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/accounts/{}/ads/keywords",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "201",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<CreateAdKeywordApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(CreateAdKeywordApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Create ad set
     ///
     /// Creates an ad set (an ad group on Google and TikTok) in a campaign. It is created paused unless status is active. No credit cost.
@@ -8390,6 +8687,7 @@ impl HttpClient {
     /// `min_seconds` and `max_seconds`, instead of all at once; the post is then returned with status `scheduled`.
     /// Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
     /// Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
+    /// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
     ///
     /// `POST /posts`
     pub async fn create_post(
@@ -9206,6 +9504,89 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(DeleteAdCreativeApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Delete keyword
+    ///
+    /// Deletes a keyword or a negative keyword. This cannot be undone. `google_ads` accounts only. No credit cost.
+    ///
+    /// `DELETE /accounts/{account_id}/ads/keywords/{keyword_id}`
+    pub async fn delete_ad_keyword(
+        &self,
+        account_id: impl AsRef<str>,
+        keyword_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteAdKeywordApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/accounts/{}/ads/keywords/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(keyword_id.as_ref()))
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "204",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<DeleteAdKeywordApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(DeleteAdKeywordApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -14774,6 +15155,7 @@ impl HttpClient {
     /// Get platform constraints
     ///
     /// Returns media and text constraints for all supported platforms. Cacheable.
+    /// `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
     ///
     /// `GET /posts/validate`
     pub async fn get_platform_constraints(
@@ -16741,6 +17123,111 @@ impl HttpClient {
             )
         }
     }
+    /// List ad assets
+    ///
+    /// Lists what an ad, a boost or a conversion on this ad account can name by id: Facebook Pages, Instagram accounts, datasets and pixels, TikTok identities, Google conversion actions, or the business that owns the ad account. Pass the returned `id` to the other ads endpoints as `options.page_id`, `options.instagram_user_id`, `options.identity_id` (with `subtype` as `options.identity_type`), or as `destination_id` when you send conversions. For a `BC_AUTH_TT` identity, also send `raw.identity_authorized_bc_id` as `options.identity_authorized_bc_id`. On `tiktok_ads`, the `id` of a dataset is for `destination_id`; for `options.pixel_id` of an ad set, send `raw.pixel_id`. `meta_ads` accounts have `page`, `instagram_account`, `dataset` and `business`. `tiktok_ads` accounts have `identity` and `dataset`. `google_ads` accounts have `conversion_action`. A type the platform does not have answers 501. The list is not paged. No credit cost.
+    ///
+    /// `GET /accounts/{account_id}/ads/assets`
+    pub async fn list_ad_assets(
+        &self,
+        account_id: impl AsRef<str>,
+        r#type: ListAdAssetsType,
+    ) -> Result<AdAssetsResponse, ApiOpError<ListAdAssetsApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/accounts/{}/ads/assets",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("type".to_string(), r#type.to_string()));
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListAdAssetsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListAdAssetsApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// List audiences
     ///
     /// Lists the ad account's saved audiences. No credit cost.
@@ -17053,6 +17540,125 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(ListAdCreativesApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List keywords
+    ///
+    /// Lists the keywords of the ad account's ad sets, then the negative keywords of its campaigns. With `campaign_id`, lists the keywords of that campaign's ad sets and its own negative keywords. With `ad_set_id`, lists the keywords and negative keywords of that ad set. For impressions, clicks and spend per keyword, run a query on `keyword_view` with `POST /accounts/{account_id}/ads/query`. `google_ads` accounts only. No credit cost.
+    ///
+    /// `GET /accounts/{account_id}/ads/keywords`
+    pub async fn list_ad_keywords(
+        &self,
+        account_id: impl AsRef<str>,
+        campaign_id: Option<impl AsRef<str>>,
+        ad_set_id: Option<impl AsRef<str>>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<AdKeywordsResponse, ApiOpError<ListAdKeywordsApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/accounts/{}/ads/keywords",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = campaign_id {
+                query_params.push(("campaign_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = ad_set_id {
+                query_params.push(("ad_set_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListAdKeywordsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListAdKeywordsApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -25975,6 +26581,109 @@ impl HttpClient {
             )
         }
     }
+    /// Update keyword
+    ///
+    /// Pauses or resumes a keyword, or changes its bid. Fields you leave out stay as they are. To change the text or the match type, delete the keyword and add a new one. A negative keyword cannot be updated and answers 400. `google_ads` accounts only. No credit cost.
+    ///
+    /// `PATCH /accounts/{account_id}/ads/keywords/{keyword_id}`
+    pub async fn update_ad_keyword(
+        &self,
+        account_id: impl AsRef<str>,
+        keyword_id: impl AsRef<str>,
+        request: AdKeywordUpdate,
+    ) -> Result<AdKeyword, ApiOpError<UpdateAdKeywordApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/accounts/{}/ads/keywords/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(keyword_id.as_ref()))
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<UpdateAdKeywordApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(UpdateAdKeywordApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Update ad set
     ///
     /// Changes the fields you send; the others stay as they are. campaign_id cannot change. No credit cost.
@@ -28041,6 +28750,7 @@ impl HttpClient {
     /// Validate post content
     ///
     /// Dry-run validation. Returns errors for hard limit violations and warnings for best-practice issues.
+    /// Video cover keys are checked too: `cover_url` or `video_cover_timestamp_ms` on a target that does not take it returns a warning, and a malformed value or a frame at or past the end of the video returns an error. Send `targets` or `account_ids` to run these checks.
     ///
     /// `POST /posts/validate`
     pub async fn validate_post(
@@ -28514,6 +29224,19 @@ impl HttpClient {
             request: Default::default(),
         }
     }
+    #[doc = concat!("Start an additive builder for `", "createAdKeyword", "`.")]
+    pub fn create_ad_keyword_builder(
+        &self,
+        account_id: impl Into<String>,
+        match_type: AdKeywordMatchType,
+        text: String,
+    ) -> CreateAdKeywordBuilder<'_> {
+        CreateAdKeywordBuilder {
+            client: self,
+            account_id: account_id.into(),
+            request: AdKeywordInput::new(match_type, text),
+        }
+    }
     #[doc = concat!("Start an additive builder for `", "createAdSet", "`.")]
     pub fn create_ad_set_builder(
         &self,
@@ -28893,6 +29616,20 @@ impl HttpClient {
         ListAdCreativesBuilder {
             client: self,
             account_id: account_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listAdKeywords", "`.")]
+    pub fn list_ad_keywords_builder(
+        &self,
+        account_id: impl Into<String>,
+    ) -> ListAdKeywordsBuilder<'_> {
+        ListAdKeywordsBuilder {
+            client: self,
+            account_id: account_id.into(),
+            campaign_id: None,
+            ad_set_id: None,
             limit: None,
             cursor: None,
         }
@@ -29464,6 +30201,19 @@ impl HttpClient {
             client: self,
             account_id: account_id.into(),
             campaign_id: campaign_id.into(),
+            request: Default::default(),
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "updateAdKeyword", "`.")]
+    pub fn update_ad_keyword_builder(
+        &self,
+        account_id: impl Into<String>,
+        keyword_id: impl Into<String>,
+    ) -> UpdateAdKeywordBuilder<'_> {
+        UpdateAdKeywordBuilder {
+            client: self,
+            account_id: account_id.into(),
+            keyword_id: keyword_id.into(),
             request: Default::default(),
         }
     }
