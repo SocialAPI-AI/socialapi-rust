@@ -674,6 +674,11 @@ pub enum CreatePostApiError {
 pub enum CreateQueueApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `createSavedReply`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateSavedReplyApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `createWebhook`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateWebhookApiError {
@@ -762,6 +767,11 @@ pub enum DeletePostApiError {
 ///Typed error responses for `deleteQueue`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteQueueApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `deleteSavedReply`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteSavedReplyApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `deleteWebhook`. One variant per declared non-2xx response.
@@ -1289,6 +1299,11 @@ pub enum ListReviewAccountsApiError {
 pub enum ListReviewsApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `listSavedReplies`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListSavedRepliesApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `listTiktokSoundGenres`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListTiktokSoundGenresApiError {
@@ -1500,6 +1515,11 @@ pub enum UnlikeCommentApiError {
 pub enum UnpublishPostApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `unsendMessage`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UnsendMessageApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `updateAccountPage`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateAccountPageApiError {
@@ -1593,6 +1613,11 @@ pub enum UpdatePostApiError {
 ///Typed error responses for `updateQueue`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateQueueApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `updateSavedReply`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateSavedReplyApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `updateWebhook`. One variant per declared non-2xx response.
@@ -4702,19 +4727,19 @@ impl<'a> RemoveAdAudienceMembersBuilder<'a> {
 pub struct ReplyToCommentBuilder<'a> {
     client: &'a HttpClient,
     post_id: String,
-    request: ReplyToCommentRequest,
+    request: ReplyCommentRequest,
 }
 impl<'a> ReplyToCommentBuilder<'a> {
     /// Replace the complete request body.
     #[must_use]
-    pub fn request(mut self, request: ReplyToCommentRequest) -> Self {
+    pub fn request(mut self, request: ReplyCommentRequest) -> Self {
         self.request = request;
         self
     }
-    #[doc = concat!("Set the optional request-body field `", "account_id", "`.")]
+    #[doc = concat!("Set the optional request-body field `", "attachment", "`.")]
     #[must_use]
-    pub fn account_id(mut self, account_id: String) -> Self {
-        self.request.account_id = Some(account_id);
+    pub fn attachment(mut self, attachment: CommentAttachmentInput) -> Self {
+        self.request.attachment = Some(attachment);
         self
     }
     #[doc = concat!("Set the optional request-body field `", "comment_id", "`.")]
@@ -4973,6 +4998,12 @@ impl<'a> SendMessageBuilder<'a> {
     #[must_use]
     pub fn text(mut self, text: String) -> Self {
         self.request.text = Some(text);
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "text_format", "`.")]
+    #[must_use]
+    pub fn text_format(mut self, text_format: DMTextFormat) -> Self {
+        self.request.text_format = Some(text_format);
         self
     }
     /// Send the request through the existing flat operation method.
@@ -6065,6 +6096,37 @@ impl<'a> UpdateQueueBuilder<'a> {
         self.client.update_queue(self.queue_id, self.request).await
     }
 }
+#[doc = concat!("Additive request builder for `", "updateSavedReply", "`.")]
+#[must_use]
+pub struct UpdateSavedReplyBuilder<'a> {
+    client: &'a HttpClient,
+    saved_reply_id: String,
+    request: UpdateSavedReplyParams,
+}
+impl<'a> UpdateSavedReplyBuilder<'a> {
+    /// Replace the complete request body.
+    #[must_use]
+    pub fn request(mut self, request: UpdateSavedReplyParams) -> Self {
+        self.request = request;
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "text", "`.")]
+    #[must_use]
+    pub fn text(mut self, text: String) -> Self {
+        self.request.text = Some(text);
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "title", "`.")]
+    #[must_use]
+    pub fn title(mut self, title: String) -> Self {
+        self.request.title = Some(title);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(self) -> Result<SavedReply, ApiOpError<UpdateSavedReplyApiError>> {
+        self.client.update_saved_reply(self.saved_reply_id, self.request).await
+    }
+}
 #[doc = concat!("Additive request builder for `", "updateWebhook", "`.")]
 #[must_use]
 pub struct UpdateWebhookBuilder<'a> {
@@ -6652,7 +6714,7 @@ impl HttpClient {
     }
     /// React to a message
     ///
-    /// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Supported on Instagram and Facebook Messenger.
+    /// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Available when the conversation's capabilities.reactions is true. When capabilities.reaction_emojis is a list, use one of its emojis.
     ///
     /// `POST /inbox/conversations/{conversation_id}/messages/{message_id}/reaction`
     pub async fn add_message_reaction(
@@ -7068,7 +7130,7 @@ impl HttpClient {
     }
     /// Boost post
     ///
-    /// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+    /// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI.ai, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
     ///
     /// `POST /accounts/{account_id}/ads/boosts`
     pub async fn boost_post(
@@ -8891,6 +8953,103 @@ impl HttpClient {
             )
         }
     }
+    /// Create a saved reply
+    ///
+    /// Creates a saved reply from a title and a text. You can keep up to 500. Free: no interaction credit is used.
+    ///
+    /// `POST /inbox/saved-replies`
+    pub async fn create_saved_reply(
+        &self,
+        request: CreateSavedReplyParams,
+    ) -> Result<SavedReply, ApiOpError<CreateSavedReplyApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/inbox/saved-replies");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "201",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<CreateSavedReplyApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(CreateSavedReplyApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Create webhook endpoint
     ///
     /// Registers a new webhook endpoint and performs a live reachability ping. If the endpoint is unreachable or returns an unexpected response, the request fails with 400 (webhook_verification_failed). The generated secret is returned once - store it securely.
@@ -10502,6 +10661,87 @@ impl HttpClient {
             )
         }
     }
+    /// Delete a saved reply
+    ///
+    /// Deletes a saved reply. Messages you already sent with its text are not affected. Free: no interaction credit is used.
+    ///
+    /// `DELETE /inbox/saved-replies/{saved_reply_id}`
+    pub async fn delete_saved_reply(
+        &self,
+        saved_reply_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteSavedReplyApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/inbox/saved-replies/{}",
+            __pct_encode_path_segment(saved_reply_id.as_ref()))
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "204",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<DeleteSavedReplyApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(DeleteSavedReplyApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Delete webhook endpoint
     ///
     /// Removes a webhook endpoint. Future events will not be delivered to this URL.
@@ -10690,7 +10930,7 @@ impl HttpClient {
     }
     /// Deregister a phone number from WhatsApp Business
     ///
-    /// Releases the phone number from WhatsApp Business, freeing it for use with another Business Solution Provider (BSP). This does not delete the connected account on SocialAPI; the account remains until it is disconnected explicitly.
+    /// Releases the phone number from WhatsApp Business, freeing it for use with another Business Solution Provider (BSP). This does not delete the connected account on SocialAPI.ai; the account remains until it is disconnected explicitly.
     ///
     /// `POST /platforms/whatsapp/phone-numbers/{account_id}/deregister`
     pub async fn deregister_whatsapp_phone_number(
@@ -10957,7 +11197,7 @@ impl HttpClient {
     }
     /// Get account analytics history
     ///
-    /// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
+    /// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI.ai performed. An account with none of these in the range returns an empty series.
     /// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. A day without a reading has no point: days_spanned on the next point says how many days its change covers.
     /// Daily insights keep each platform's metric names, for example instagram_reach, instagram_views, page_media_view, page_post_engagements, threads_views, linkedin_page_views, youtube_views, tiktok_video_views, and CALL_CLICKS on Google Business Profile. An insight the account's permissions or its platform do not provide has no series: reconnect the account to grant a missing permission.
     /// Audience demographics have one reading per week, for example instagram_follower_demographics_country (also _city, _age and _gender), threads_follower_demographics_country, page_follows_country, linkedin_follower_counts_by_industry, youtube_viewer_percentage_age_group and tiktok_audience_countries.
@@ -11208,7 +11448,7 @@ impl HttpClient {
     ///
     /// Returns a connected account's limits as a map of counts.
     ///
-    /// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI account, which these keys do not show.
+    /// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI.ai accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI.ai account, which these keys do not show.
     ///
     /// On Facebook and Pinterest the posting caps apply to each Page or board: set `page_id` to choose one. Without it, Facebook reports the default Page and Pinterest returns no `posts_*` keys.
     ///
@@ -12430,7 +12670,7 @@ impl HttpClient {
     }
     /// Get analytics overview
     ///
-    /// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI performed. Covers every account the key can read, or one account, brand, or platform.
+    /// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI.ai performed. Covers every account the key can read, or one account, brand, or platform.
     /// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are as of each post's metrics_synced_at, and this route costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded. coverage says how many accounts in scope published in the range and on how many days, and history_cut_before is set when your plan's history depth moved the start of the range.
     ///
     /// `GET /analytics/overview`
@@ -12658,7 +12898,7 @@ impl HttpClient {
     }
     /// Get metrics for several posts
     ///
-    /// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI post ID or a platform post ID. Duplicate IDs are returned once.
+    /// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI.ai post ID or a platform post ID. Duplicate IDs are returned once.
     /// Each item has the same targets as GET /v1/posts/{post_id}/metrics. A post that cannot be read (not found, or a platform post ID that matches several posts) gets an `error` on its item instead of failing the request.
     ///
     /// `GET /posts/metrics`
@@ -12760,7 +13000,7 @@ impl HttpClient {
     }
     /// Get brand analytics history
     ///
-    /// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
+    /// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI.ai performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
     /// Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
     /// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single account or page in the brand holds it: values from several audiences do not add up, so read those per account. The same holds for a median or an average, such as first_response_median_seconds. coverage says how many accounts, pages and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
     ///
@@ -14547,7 +14787,7 @@ impl HttpClient {
     }
     /// Get LinkedIn insights
     ///
-    /// Returns the follower count plus per-post performance for a connected LinkedIn account. For a company Page, `posts` covers the Page's recent posts. For a personal profile, `posts` covers the 5 most recent posts published to it through SocialAPI, and `clicks` and `engagement_rate` are always 0. `kind` is `organization` for a Page and `member` for a profile.
+    /// Returns the follower count plus per-post performance for a connected LinkedIn account. For a company Page, `posts` covers the Page's recent posts. For a personal profile, `posts` covers the 5 most recent posts published to it through SocialAPI.ai, and `clicks` and `engagement_rate` are always 0. `kind` is `organization` for a Page and `member` for a profile.
     ///
     /// `GET /platforms/linkedin/insights`
     pub async fn get_linkedin_insights(
@@ -15155,7 +15395,7 @@ impl HttpClient {
     /// Get platform constraints
     ///
     /// Returns media and text constraints for all supported platforms. Cacheable.
-    /// `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
+    /// `video_cover` says whether a video post on the platform takes, through SocialAPI.ai, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
     ///
     /// `GET /posts/validate`
     pub async fn get_platform_constraints(
@@ -15261,7 +15501,7 @@ impl HttpClient {
     }
     /// Get a single post
     ///
-    /// Fetch a post with all platform delivery details. Accepts the SocialAPI post ID or a platform post ID (the platform's native ID for a published target).
+    /// Fetch a post with all platform delivery details. Accepts the SocialAPI.ai post ID or a platform post ID (the platform's native ID for a published target).
     ///
     /// `GET /posts/{post_id}`
     pub async fn get_post(
@@ -15490,7 +15730,7 @@ impl HttpClient {
     }
     /// Get post metrics
     ///
-    /// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI post ID or a platform post ID.
+    /// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI.ai post ID or a platform post ID.
     /// Instagram targets add views, reach and interactions, plus follows, profile visits and profile actions on feed posts, and watch time, skip rate and crossposted views on Reels. A metric the platform does not report for a post is omitted. If an Instagram target returns none of them, reconnect the account to grant the insights permission.
     ///
     /// `GET /posts/{post_id}/metrics`
@@ -21842,6 +22082,99 @@ impl HttpClient {
             )
         }
     }
+    /// List saved replies
+    ///
+    /// Lists your saved replies, sorted by title. A saved reply is a titled text you keep to answer faster. Every API key and every team member sees the same list. To send one, pass its text to the send message or comment reply endpoint. Free: no interaction credit is used.
+    ///
+    /// `GET /inbox/saved-replies`
+    pub async fn list_saved_replies(
+        &self,
+    ) -> Result<SavedReplyListResponse, ApiOpError<ListSavedRepliesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/inbox/saved-replies");
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListSavedRepliesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListSavedRepliesApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// List TikTok sound genres
     ///
     /// Lists the genres GET /platforms/tiktok/accounts/{account_id}/sounds accepts in its genre parameter, ALL first. Costs no credit.
@@ -23387,11 +23720,13 @@ impl HttpClient {
     ///
     /// Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
     ///
+    /// On Facebook a reply can carry one image in attachment, with or without text.
+    ///
     /// `POST /inbox/comments/{post_id}`
     pub async fn reply_to_comment(
         &self,
         post_id: impl AsRef<str>,
-        request: ReplyToCommentRequest,
+        request: ReplyCommentRequest,
     ) -> Result<ReplyToCommentSuccessResponse, ApiOpError<ReplyToCommentApiError>> {
         let request_url = format!(
             "{}{}", self.base_url, format!("/inbox/comments/{}",
@@ -24873,7 +25208,7 @@ impl HttpClient {
     ///
     /// Shows the other participant a typing indicator, or marks their messages as seen, without sending a message. Free: no interaction credit is used.
     ///
-    /// Supported on Instagram, Facebook Messenger and WhatsApp. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. WhatsApp has no typing_off and returns 400. Marking a message seen on WhatsApp also marks every earlier message in the chat as read.
+    /// Available when the conversation's capabilities.typing or capabilities.mark_seen is true. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. On WhatsApp, mark_seen also marks every earlier message in the chat as read. On Telegram, typing_on clears after about 5 seconds and mark_seen is not supported. On WhatsApp and Telegram, typing_off is accepted and does nothing. Bluesky supports mark_seen, not typing. An action the platform does not offer returns 400 validation.sender_action_unsupported.
     ///
     /// `POST /inbox/conversations/{conversation_id}/sender-action`
     pub async fn send_sender_action(
@@ -24974,7 +25309,7 @@ impl HttpClient {
     }
     /// Send a template message
     ///
-    /// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+    /// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
     ///
     /// `POST /platforms/whatsapp/accounts/{account_id}/send-template`
     pub async fn send_whatsapp_template(
@@ -26067,6 +26402,91 @@ impl HttpClient {
             )
         }
     }
+    /// Unsend a message
+    ///
+    /// Deletes a message you sent, for you and for the other participant. Free: no interaction credit is used.
+    ///
+    /// Available when the conversation's capabilities.unsend is true, within capabilities.unsend_window_seconds of sending. Telegram allows 48 hours.
+    ///
+    /// `DELETE /inbox/conversations/{conversation_id}/messages/{message_id}`
+    pub async fn unsend_message(
+        &self,
+        conversation_id: impl AsRef<str>,
+        message_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<UnsendMessageApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/inbox/conversations/{}/messages/{}",
+            __pct_encode_path_segment(conversation_id.as_ref()),
+            __pct_encode_path_segment(message_id.as_ref()))
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "204",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<UnsendMessageApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(UnsendMessageApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Update account page
     ///
     /// Update a page's is_default or is_active status.
@@ -26172,7 +26592,7 @@ impl HttpClient {
     }
     /// Update an account's permissions or settings
     ///
-    /// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+    /// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
     /// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
     ///
     /// `PATCH /accounts/{account_id}`
@@ -28001,6 +28421,107 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(UpdateQueueApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Update a saved reply
+    ///
+    /// Updates the fields you send and keeps the rest. Free: no interaction credit is used.
+    ///
+    /// `PATCH /inbox/saved-replies/{saved_reply_id}`
+    pub async fn update_saved_reply(
+        &self,
+        saved_reply_id: impl AsRef<str>,
+        request: UpdateSavedReplyParams,
+    ) -> Result<SavedReply, ApiOpError<UpdateSavedReplyApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/inbox/saved-replies/{}",
+            __pct_encode_path_segment(saved_reply_id.as_ref()))
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<UpdateSavedReplyApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(UpdateSavedReplyApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -30012,11 +30533,12 @@ impl HttpClient {
     pub fn reply_to_comment_builder(
         &self,
         post_id: impl Into<String>,
+        account_id: String,
     ) -> ReplyToCommentBuilder<'_> {
         ReplyToCommentBuilder {
             client: self,
             post_id: post_id.into(),
-            request: Default::default(),
+            request: ReplyCommentRequest::new(account_id),
         }
     }
     #[doc = concat!("Start an additive builder for `", "replyToMention", "`.")]
@@ -30330,6 +30852,17 @@ impl HttpClient {
         UpdateQueueBuilder {
             client: self,
             queue_id: queue_id.into(),
+            request: Default::default(),
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "updateSavedReply", "`.")]
+    pub fn update_saved_reply_builder(
+        &self,
+        saved_reply_id: impl Into<String>,
+    ) -> UpdateSavedReplyBuilder<'_> {
+        UpdateSavedReplyBuilder {
+            client: self,
+            saved_reply_id: saved_reply_id.into(),
             request: Default::default(),
         }
     }

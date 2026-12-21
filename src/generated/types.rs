@@ -335,7 +335,7 @@ pub struct WhatsAppCursors {
 pub struct WhatsAppSendTemplateResponse {
     ///Contacts maps the input phone number to its canonical WhatsApp ID.
     pub contacts: Vec<WhatsAppContact>,
-    /**MessageID is the SocialAPI message ID for the send, matching the "id"
+    /**MessageID is the SocialAPI.ai message ID for the send, matching the "id"
 field on the dm.status.* webhooks for this message. Empty when WhatsApp
 returned no wamid or no canonical wa_id, since an ID built from half the
 pair would collide across conversations.*/
@@ -2020,12 +2020,14 @@ across up to 10 sections). WhatsApp only; requires text and list_button.*/
     ///QuickReplies renders up to 13 tappable chips above the keyboard; requires text.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quick_replies: Option<Vec<MessageQuickReply>>,
-    /**ReplyToMessageID makes the first sent bubble a reply to a specific prior
-message (Meta reply_to.mid). Instagram/Facebook only.*/
+    ///ReplyToMessageID makes the first sent message a reply to an earlier one. Set it to that message's platform_id. Available when the conversation's capabilities.reply_to is true.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reply_to_message_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    ///TextFormat is plain by default: the text and captions are sent exactly as written. With markers, *bold*, _italic_, ~strike~ and ```mono``` at word boundaries are shown as formatted text. Use a format listed in the conversation's capabilities.text_formats.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text_format: Option<DMTextFormat>,
 }
 impl SendMessageRequest {
     /// Construct this request with every required wire field.
@@ -2042,6 +2044,7 @@ impl SendMessageRequest {
             quick_replies: None,
             reply_to_message_id: None,
             text: None,
+            text_format: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -2112,6 +2115,11 @@ impl SendMessageRequestBuilder {
         self.value.text = Some(text);
         self
     }
+    #[doc = concat!("Set the optional `", "text_format", "` request field.")]
+    pub fn text_format(mut self, text_format: DMTextFormat) -> Self {
+        self.value.text_format = Some(text_format);
+        self
+    }
     /// Finish building the request model.
     pub fn build(self) -> SendMessageRequest {
         self.value
@@ -2129,6 +2137,52 @@ impl MessageQuickReply {
     #[allow(clippy::too_many_arguments)]
     pub fn new(title: String) -> Self {
         Self { title, payload: None }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct SavedReplyListResponse {
+    ///Saved replies, sorted by title.
+    pub data: Vec<SavedReply>,
+}
+impl SavedReplyListResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<SavedReply>) -> Self {
+        Self { data }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct SavedReply {
+    ///When the saved reply was created.
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///Saved reply ID.
+    pub id: String,
+    ///The reply itself. Line breaks are kept.
+    pub text: String,
+    ///Name shown in the list.
+    pub title: String,
+    ///When the saved reply was last changed.
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+impl SavedReply {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        created_at: chrono::DateTime<chrono::Utc>,
+        id: String,
+        text: String,
+        title: String,
+        updated_at: chrono::DateTime<chrono::Utc>,
+    ) -> Self {
+        Self {
+            created_at,
+            id,
+            text,
+            title,
+            updated_at,
+        }
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -2355,6 +2409,68 @@ impl AsRef<str> for ReviewAccountStatus {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
+pub struct ReplyCommentRequest {
+    pub account_id: String,
+    ///Attachment sends one image with the reply. Available when the comment's capabilities.can_reply_with_media is true.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attachment: Option<CommentAttachmentInput>,
+    ///CommentID is the comment to reply to. Leave it out to comment on the post itself.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub comment_id: Option<String>,
+    ///Text is required unless an attachment is sent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+impl ReplyCommentRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(account_id: String) -> Self {
+        Self {
+            account_id,
+            attachment: None,
+            comment_id: None,
+            text: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(account_id: String) -> ReplyCommentRequestBuilder {
+        ReplyCommentRequestBuilder::new(account_id)
+    }
+}
+///Dependency-free builder for [`ReplyCommentRequest`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct ReplyCommentRequestBuilder {
+    value: ReplyCommentRequest,
+}
+impl ReplyCommentRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(account_id: String) -> Self {
+        Self {
+            value: ReplyCommentRequest::new(account_id),
+        }
+    }
+    #[doc = concat!("Set the optional `", "attachment", "` request field.")]
+    pub fn attachment(mut self, attachment: CommentAttachmentInput) -> Self {
+        self.value.attachment = Some(attachment);
+        self
+    }
+    #[doc = concat!("Set the optional `", "comment_id", "` request field.")]
+    pub fn comment_id(mut self, comment_id: String) -> Self {
+        self.value.comment_id = Some(comment_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "text", "` request field.")]
+    pub fn text(mut self, text: String) -> Self {
+        self.value.text = Some(text);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> ReplyCommentRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
 pub struct QueuePreviewResponse {
     pub data: Option<Vec<QueuedTime>>,
 }
@@ -2513,7 +2629,7 @@ pub struct PrivateReplyAttachmentInput {
     pub source: String,
     /**SourceType selects how Source is interpreted:
   - "url": Source is a publicly reachable media URL the platform fetches directly.
-  - "media_id": Source is a file id in your SocialAPI media library
+  - "media_id": Source is a file id in your SocialAPI.ai media library
     (GET /v1/media).
   - "platform_attachment_id": Source is an id of media already uploaded to the
     target platform (for example a Meta attachment_id).*/
@@ -2615,7 +2731,7 @@ Meaningful only when SupportsPlatformAttachmentID is true.*/
     pub supports_mixed_media: bool,
     pub supports_platform_attachment_id: bool,
     pub text: TextConstraints,
-    ///Which video cover options SocialAPI sends to the platform on a video post.
+    ///Which video cover options SocialAPI.ai sends to the platform on a video post.
     pub video_cover: VideoCoverConstraints,
 }
 impl PlatformConstraints {
@@ -2694,7 +2810,7 @@ impl TextConstraints {
 pub struct SchedulingConstraints {
     /**Mode reflects the platform's native scheduling support: "native" when the
 platform can schedule the post itself, "server_side" when the platform has
-no native scheduling and SocialAPI holds the post and publishes it at the
+no native scheduling and SocialAPI.ai holds the post and publishes it at the
 scheduled time. Regardless of mode, scheduled_at is accepted whenever
 Supported is true. Empty when Supported is false.*/
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2999,7 +3115,7 @@ impl AccountPage {
 pub struct MigrationResponse {
     ///When the accounts were last read, RFC 3339. Null until the first read succeeds.
     pub assessed_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///Your accounts and how they map to SocialAPI. Null until started, or when your provider could not be read.
+    ///Your accounts and how they map to SocialAPI.ai. Null until started, or when your provider could not be read.
     pub assessment: Option<MigrationAssessment>,
     ///Why `assessment` is null on a started migration: `migration.key_invalid`, `migration.key_restricted` or `migration.source_unavailable`.
     pub assessment_error: Option<String>,
@@ -3013,7 +3129,7 @@ pub struct MigrationResponse {
     pub base_url: Option<String>,
     ///When the migration started, RFC 3339. Null until started.
     pub created_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///Accounts already reconnected to SocialAPI.
+    ///Accounts already reconnected to SocialAPI.ai.
     pub cut_over: i64,
     ///Requests sent through the base URL since the migration started.
     pub forwarded_calls: i64,
@@ -3079,7 +3195,7 @@ pub struct MigrationAssessment {
     pub profiles: Vec<MigrationProfile>,
     ///Cheapest plan that fits.
     pub recommended_plan: MigrationPlan,
-    ///Accounts SocialAPI can serve.
+    ///Accounts SocialAPI.ai can serve.
     pub servable_accounts: i64,
     ///Accounts that stay with your provider, by platform.
     pub stays_with_provider: Vec<MigrationUnsupported>,
@@ -3851,14 +3967,14 @@ pub struct Interaction {
     pub author: Author,
     ///[always] Text may be empty for attachment-only or referral interactions
     pub content: Content,
-    ///[optional] SocialAPI conversation ID; set on Facebook, Instagram, WhatsApp and Telegram DMs that belong to a conversation
+    ///[optional] SocialAPI.ai conversation ID; set on Facebook, Instagram, WhatsApp and Telegram DMs that belong to a conversation
     #[serde(skip_serializing_if = "Option::is_none")]
     pub conversation_id: Option<String>,
-    ///[always] SocialAPI interaction ID (sapi_cmt_/sapi_rev_/sapi_dm_/sapi_mnt_ prefix)
+    ///[always] SocialAPI.ai interaction ID (sapi_cmt_/sapi_rev_/sapi_dm_/sapi_mnt_ prefix)
     pub id: String,
     ///[optional] Platform-specific keys: google sets "star_rating"; facebook mentions set "permalink_url"; instagram sets "media_id" or "referral"
     pub metadata: Option<InteractionMetadata>,
-    ///[platform: facebook] SocialAPI page ID identifying which Page received the event. Set for Facebook Page-scoped events; empty for platforms without a multi-page account model (e.g. Instagram), where account_id already identifies the account.
+    ///[platform: facebook] SocialAPI.ai page ID identifying which Page received the event. Set for Facebook Page-scoped events; empty for platforms without a multi-page account model (e.g. Instagram), where account_id already identifies the account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub page_id: Option<String>,
     ///[optional] Public URL of the post this interaction belongs to; set for instagram comments
@@ -3866,13 +3982,13 @@ pub struct Interaction {
     pub permalink: Option<String>,
     ///[always]
     pub platform: Platform,
-    ///[optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook and WhatsApp dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
+    ///[optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook and WhatsApp dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI.ai interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub platform_id: Option<String>,
     ///[optional] Platform-native post ID; empty when not available
     #[serde(skip_serializing_if = "Option::is_none")]
     pub platform_post_id: Option<String>,
-    ///[optional] SocialAPI post ID; empty when the interaction is not linked to a post
+    ///[optional] SocialAPI.ai post ID; empty when the interaction is not linked to a post
     #[serde(skip_serializing_if = "Option::is_none")]
     pub post_id: Option<String>,
     ///[always]
@@ -4160,13 +4276,19 @@ impl InboxSyncStatus {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct InboxMessage {
+    ///AttachmentType is the platform's own label for the first attachment, such as document or share. Use the type in attachments for a normalized value.
     pub attachment_type: Option<String>,
+    ///AttachmentURL is the URL of the first attachment.
     pub attachment_url: Option<String>,
+    ///Attachments lists every attachment of the message, empty when there is none.
+    pub attachments: Vec<MessageAttachment>,
     pub conversation_id: String,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub direction: String,
     pub id: String,
     pub platform_id: String,
+    ///Reactions lists the emojis on the message, at most one from each side.
+    pub reactions: Vec<MessageReaction>,
     ///ReplyTo is the message this one replies to, or null when it is not a reply.
     pub reply_to: Option<MessageReply>,
     pub sender_id: String,
@@ -4183,11 +4305,13 @@ impl InboxMessage {
     pub fn new(
         attachment_type: Option<String>,
         attachment_url: Option<String>,
+        attachments: Vec<MessageAttachment>,
         conversation_id: String,
         created_at: chrono::DateTime<chrono::Utc>,
         direction: String,
         id: String,
         platform_id: String,
+        reactions: Vec<MessageReaction>,
         reply_to: Option<MessageReply>,
         sender_id: String,
         sender_name: String,
@@ -4196,11 +4320,13 @@ impl InboxMessage {
         Self {
             attachment_type,
             attachment_url,
+            attachments,
             conversation_id,
             created_at,
             direction,
             id,
             platform_id,
+            reactions,
             reply_to,
             sender_id,
             sender_name,
@@ -4220,6 +4346,105 @@ impl MessageReply {
     #[allow(clippy::too_many_arguments)]
     pub fn new(platform_id: String) -> Self {
         Self { platform_id }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct MessageReaction {
+    ///Actor is contact for the other participant, account for your connected account.
+    pub actor: ReactionActor,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub emoji: String,
+}
+impl MessageReaction {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        actor: ReactionActor,
+        created_at: chrono::DateTime<chrono::Utc>,
+        emoji: String,
+    ) -> Self {
+        Self { actor, created_at, emoji }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ReactionActor {
+    Contact,
+    Account,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for ReactionActor {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "contact" => Ok(ReactionActor::Contact),
+            "account" => Ok(ReactionActor::Account),
+            _ => Ok(ReactionActor::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for ReactionActor {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl ReactionActor {
+    pub fn as_str(&self) -> &str {
+        match self {
+            ReactionActor::Contact => "contact",
+            ReactionActor::Account => "account",
+            ReactionActor::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for ReactionActor {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ReactionActor {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct MessageAttachment {
+    ///MimeType is omitted when unknown.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mime_type: Option<String>,
+    ///Name is the file name, or the title of shared content. Omitted when unknown.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    ///Size is in bytes. Omitted when unknown.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub size: Option<i64>,
+    ///Type is the normalized kind of the attachment. Anything that is not an image, a video, an audio clip or a sticker is a file, shared posts and reels included.
+    pub r#type: MessageAttachmentType,
+    ///URL is the attachment's URL, empty when there is none to open.
+    pub url: String,
+    ///Voice is true for a recorded voice note.
+    pub voice: bool,
+}
+impl MessageAttachment {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(r#type: MessageAttachmentType, url: String, voice: bool) -> Self {
+        Self {
+            r#type,
+            url,
+            voice,
+            mime_type: None,
+            name: None,
+            size: None,
+        }
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -7274,7 +7499,7 @@ Send API has no caption, where an attachment is always a bare bubble.*/
     pub source: String,
     /**SourceType selects how Source is interpreted:
   - "url": Source is a publicly reachable media URL the platform fetches directly.
-  - "media_id": Source is a file id in your SocialAPI media library
+  - "media_id": Source is a file id in your SocialAPI.ai media library
     (GET /v1/media).
   - "platform_attachment_id": Source is an id of media already uploaded to the
     target platform (for example a Meta attachment_id) to reuse without re-upload.*/
@@ -7284,10 +7509,13 @@ the file), required for platform_attachment_id (the platform exposes no URL
 to infer from).*/
     #[serde(skip_serializing_if = "Option::is_none")]
     pub r#type: Option<MediaFileType>,
-    /**Voice sends an audio attachment as a native voice note (waveform and
-playback-speed controls) instead of a file bubble. WhatsApp only, and only
-for audio whose file is Ogg encoded with the OPUS codec; WhatsApp rejects
-any other container or codec. Ignored on other platforms.*/
+    /**Voice sends an audio attachment as a voice note. With a media_id source, a
+recording of up to 5 minutes and 25 MB in WebM, MKV, Ogg, MP4, M4A, MOV, 3GP,
+3G2, MP3, AAC, WAV, AMR or FLAC is converted for the platform: it arrives as a
+native voice note on WhatsApp and Telegram, and as audio on Instagram and
+Facebook. Any other recording answers 400 validation.voice_note_invalid. With
+a url source the file is sent as it is, so on WhatsApp and Telegram it must be
+Ogg encoded with the OPUS codec. Ignored on other platforms.*/
     #[serde(skip_serializing_if = "Option::is_none")]
     pub voice: Option<bool>,
 }
@@ -7947,7 +8175,7 @@ pub struct CreateInviteRequest {
     ///Email address of a person to invite as a manager of the Google Business Profile the invite connects. Platform google only. The person who opens the invite link first sees a page that names this manager, and can choose not to add them unless manager_only is true. The Google login that connects must be an owner of the profile. A refused invitation does not fail the connection, but with manager_only it connects nothing. Read the result in manager_invite.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub manager_email: Option<String>,
-    ///Set to true to connect the profile through the Google login of manager_email instead of the login of the person who opens the link. That person only signs in to add manager_email as a manager. The profile is connected to the brand, and account.connected is sent, once manager_email has access to it. Requires manager_email to be the email of a Google login you already connected to SocialAPI, otherwise the request fails with validation.manager_login_required. Follow the result in manager_invite of GET /v1/invites.
+    ///Set to true to connect the profile through the Google login of manager_email instead of the login of the person who opens the link. That person only signs in to add manager_email as a manager. The profile is connected to the brand, and account.connected is sent, once manager_email has access to it. Requires manager_email to be the email of a Google login you already connected to SocialAPI.ai, otherwise the request fails with validation.manager_login_required. Follow the result in manager_invite of GET /v1/invites.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub manager_only: Option<bool>,
     ///The permissions the connected account gets, which are the only ones the invited person is asked to grant. Omit it to keep the brand's current permissions for this platform, or to give every permission if it has none. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
@@ -8477,10 +8705,14 @@ impl ConversationResponse {
 #[non_exhaustive]
 pub struct InboxConversation {
     pub account_id: String,
+    ///Capabilities is what you can send and do in this conversation.
+    pub capabilities: ConversationCapabilities,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub id: String,
     pub last_message: String,
     pub last_message_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///LastMessageAttachment is the first attachment of the latest message, or null when that message has none.
+    pub last_message_attachment: Option<LastMessageAttachment>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub page_id: Option<String>,
     pub participant_id: String,
@@ -8498,10 +8730,12 @@ impl InboxConversation {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         account_id: String,
+        capabilities: ConversationCapabilities,
         created_at: chrono::DateTime<chrono::Utc>,
         id: String,
         last_message: String,
         last_message_at: Option<chrono::DateTime<chrono::Utc>>,
+        last_message_attachment: Option<LastMessageAttachment>,
         participant_id: String,
         participant_name: String,
         participant_picture: String,
@@ -8514,10 +8748,12 @@ impl InboxConversation {
     ) -> Self {
         Self {
             account_id,
+            capabilities,
             created_at,
             id,
             last_message,
             last_message_at,
+            last_message_attachment,
             participant_id,
             participant_name,
             participant_picture,
@@ -8529,6 +8765,187 @@ impl InboxConversation {
             user_id,
             page_id: None,
         }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct LastMessageAttachment {
+    ///Type is the normalized kind of the attachment, as in a message's attachments.
+    pub r#type: MessageAttachmentType,
+    ///Voice is true for a recorded voice note.
+    pub voice: bool,
+}
+impl LastMessageAttachment {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(r#type: MessageAttachmentType, voice: bool) -> Self {
+        Self { r#type, voice }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MessageAttachmentType {
+    Image,
+    Video,
+    Audio,
+    File,
+    Sticker,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for MessageAttachmentType {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "image" => Ok(MessageAttachmentType::Image),
+            "video" => Ok(MessageAttachmentType::Video),
+            "audio" => Ok(MessageAttachmentType::Audio),
+            "file" => Ok(MessageAttachmentType::File),
+            "sticker" => Ok(MessageAttachmentType::Sticker),
+            _ => Ok(MessageAttachmentType::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for MessageAttachmentType {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl MessageAttachmentType {
+    pub fn as_str(&self) -> &str {
+        match self {
+            MessageAttachmentType::Image => "image",
+            MessageAttachmentType::Video => "video",
+            MessageAttachmentType::Audio => "audio",
+            MessageAttachmentType::File => "file",
+            MessageAttachmentType::Sticker => "sticker",
+            MessageAttachmentType::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for MessageAttachmentType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for MessageAttachmentType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct ConversationCapabilities {
+    ///Attachments is empty when the platform takes no attachments. A type can appear more than once, with a different size limit per MIME type.
+    pub attachments: Vec<AttachmentCapability>,
+    ///MarkSeen is true when the mark_seen sender action is available.
+    pub mark_seen: bool,
+    ///MaxAttachments is how many attachments one send can carry. Each is delivered as its own message.
+    pub max_attachments: i64,
+    pub max_text_length: i64,
+    ///ReactionEmojis lists the only emojis the platform accepts as a reaction. Null when any single emoji works.
+    pub reaction_emojis: Option<Vec<String>>,
+    pub reactions: bool,
+    ///ReplyTo is true when a message can quote an earlier one with reply_to_message_id.
+    pub reply_to: bool,
+    ///TextFormats lists the values text_format accepts.
+    pub text_formats: Vec<DMTextFormat>,
+    ///Typing is true when the typing_on sender action is available.
+    pub typing: bool,
+    ///TypingMarksSeen is true when showing the typing indicator also marks the contact's messages as seen.
+    pub typing_marks_seen: bool,
+    ///Unsend is true when a message you sent can be deleted for both sides.
+    pub unsend: bool,
+    ///UnsendWindowSeconds is how many seconds after sending a message can still be unsent. Null when the platform sets no limit, or when unsend is false.
+    pub unsend_window_seconds: Option<i64>,
+    ///Voice is true when an audio attachment can be sent as a voice note.
+    pub voice: bool,
+}
+impl ConversationCapabilities {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        attachments: Vec<AttachmentCapability>,
+        mark_seen: bool,
+        max_attachments: i64,
+        max_text_length: i64,
+        reaction_emojis: Option<Vec<String>>,
+        reactions: bool,
+        reply_to: bool,
+        text_formats: Vec<DMTextFormat>,
+        typing: bool,
+        typing_marks_seen: bool,
+        unsend: bool,
+        unsend_window_seconds: Option<i64>,
+        voice: bool,
+    ) -> Self {
+        Self {
+            attachments,
+            mark_seen,
+            max_attachments,
+            max_text_length,
+            reaction_emojis,
+            reactions,
+            reply_to,
+            text_formats,
+            typing,
+            typing_marks_seen,
+            unsend,
+            unsend_window_seconds,
+            voice,
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DMTextFormat {
+    Plain,
+    Markers,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for DMTextFormat {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "plain" => Ok(DMTextFormat::Plain),
+            "markers" => Ok(DMTextFormat::Markers),
+            _ => Ok(DMTextFormat::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for DMTextFormat {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl DMTextFormat {
+    pub fn as_str(&self) -> &str {
+        match self {
+            DMTextFormat::Plain => "plain",
+            DMTextFormat::Markers => "markers",
+            DMTextFormat::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for DMTextFormat {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for DMTextFormat {
+    fn as_ref(&self) -> &str {
+        self.as_str()
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -9131,7 +9548,7 @@ pub struct CommentWithCapabilities {
     pub capabilities: CommentCapabilities,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub has_replies: bool,
-    /**ID is the canonical SocialAPI interaction id (sapi_cmt_…). Prefer it over
+    /**ID is the canonical SocialAPI.ai interaction id (sapi_cmt_…). Prefer it over
 platform_id, which is retained for backward compatibility.*/
     pub id: String,
     pub is_hidden: bool,
@@ -9139,7 +9556,7 @@ platform_id, which is retained for backward compatibility.*/
     pub like_count: i64,
     /**LikedByViewer is true when the connected account has liked this comment.
 LinkedIn reports it directly. Instagram and Facebook do not report it on
-the comment read, so there it means "liked through SocialAPI": a like made
+the comment read, so there it means "liked through SocialAPI.ai": a like made
 in the platform's own app is not reflected.*/
     pub liked_by_viewer: bool,
     /**ModerationStatus is the platform's moderation state for this comment, when
@@ -9209,6 +9626,8 @@ pub struct CommentCapabilities {
     pub can_like: bool,
     pub can_private_reply: bool,
     pub can_reply: bool,
+    ///CanReplyWithMedia is true when a reply to this comment can carry an image.
+    pub can_reply_with_media: bool,
 }
 impl CommentCapabilities {
     /// Construct this model with every required field.
@@ -9219,6 +9638,7 @@ impl CommentCapabilities {
         can_like: bool,
         can_private_reply: bool,
         can_reply: bool,
+        can_reply_with_media: bool,
     ) -> Self {
         Self {
             can_delete,
@@ -9226,7 +9646,121 @@ impl CommentCapabilities {
             can_like,
             can_private_reply,
             can_reply,
+            can_reply_with_media,
         }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct CommentAttachmentInput {
+    ///Source is the URL or the media id.
+    pub source: String,
+    ///SourceType is url for a publicly reachable image URL, or media_id for a file in your SocialAPI media library.
+    pub source_type: CommentAttachmentSourceType,
+    ///Type is always image: JPEG, PNG or GIF.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<CommentAttachmentType>,
+}
+impl CommentAttachmentInput {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(source: String, source_type: CommentAttachmentSourceType) -> Self {
+        Self {
+            source,
+            source_type,
+            r#type: None,
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CommentAttachmentType {
+    Image,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for CommentAttachmentType {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "image" => Ok(CommentAttachmentType::Image),
+            _ => Ok(CommentAttachmentType::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for CommentAttachmentType {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl CommentAttachmentType {
+    pub fn as_str(&self) -> &str {
+        match self {
+            CommentAttachmentType::Image => "image",
+            CommentAttachmentType::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for CommentAttachmentType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CommentAttachmentType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CommentAttachmentSourceType {
+    Url,
+    MediaId,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for CommentAttachmentSourceType {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "url" => Ok(CommentAttachmentSourceType::Url),
+            "media_id" => Ok(CommentAttachmentSourceType::MediaId),
+            _ => Ok(CommentAttachmentSourceType::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for CommentAttachmentSourceType {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl CommentAttachmentSourceType {
+    pub fn as_str(&self) -> &str {
+        match self {
+            CommentAttachmentSourceType::Url => "url",
+            CommentAttachmentSourceType::MediaId => "media_id",
+            CommentAttachmentSourceType::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for CommentAttachmentSourceType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CommentAttachmentSourceType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -9677,6 +10211,82 @@ impl AsRef<str> for AutomationStatus {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
+pub struct AttachmentCapability {
+    pub max_bytes: i64,
+    ///MimeTypes lists the accepted MIME types. An entry can be a wildcard, such as video/* or */*.
+    pub mime_types: Vec<String>,
+    pub r#type: SendAttachmentType,
+}
+impl AttachmentCapability {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        max_bytes: i64,
+        mime_types: Vec<String>,
+        r#type: SendAttachmentType,
+    ) -> Self {
+        Self {
+            max_bytes,
+            mime_types,
+            r#type,
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SendAttachmentType {
+    Image,
+    Video,
+    Audio,
+    File,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for SendAttachmentType {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "image" => Ok(SendAttachmentType::Image),
+            "video" => Ok(SendAttachmentType::Video),
+            "audio" => Ok(SendAttachmentType::Audio),
+            "file" => Ok(SendAttachmentType::File),
+            _ => Ok(SendAttachmentType::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for SendAttachmentType {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl SendAttachmentType {
+    pub fn as_str(&self) -> &str {
+        match self {
+            SendAttachmentType::Image => "image",
+            SendAttachmentType::Video => "video",
+            SendAttachmentType::Audio => "audio",
+            SendAttachmentType::File => "file",
+            SendAttachmentType::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for SendAttachmentType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SendAttachmentType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
 pub struct AssignLocationResponse {
     pub account_id: String,
     pub brand_id: String,
@@ -9753,7 +10363,7 @@ pub struct AnalyticsOverview {
     /**AccountsExcluded is how many accounts in scope were left out because
 they lack the analytics.read permission.*/
     pub accounts_excluded: i64,
-    /**Activity is the daily count of replies, DMs and moderation SocialAPI
+    /**Activity is the daily count of replies, DMs and moderation SocialAPI.ai
 performed for the accounts in scope, the same series shape as the
 history routes.*/
     pub activity: Vec<MetricSeries>,
@@ -10033,7 +10643,7 @@ tells it from a real discrepancy.*/
     pub partition: Option<bool>,
     ///Points are ordered oldest first, and on a breakdown grouped by dimension.
     pub points: Vec<AnalyticsPoint>,
-    ///Source is reported (the platform's own figure for that day), sampled (the total as it stood that day), owned (counted by SocialAPI), or mixed when the sum combines more than one.
+    ///Source is reported (the platform's own figure for that day), sampled (the total as it stood that day), owned (counted by SocialAPI.ai), or mixed when the sum combines more than one.
     pub source: String,
 }
 impl MetricSeries {
@@ -11363,10 +11973,10 @@ pub struct AdBoostRequest {
     pub objective: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub options: Option<AdBoostRequestOptions>,
-    ///The platform's own post id, for a post not published through SocialAPI.
+    ///The platform's own post id, for a post not published through SocialAPI.ai.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub platform_post_id: Option<String>,
-    ///SocialAPI post id of a published post on a platform this ad account can promote (Facebook or Instagram for meta_ads, TikTok for tiktok_ads).
+    ///SocialAPI.ai post id of a published post on a platform this ad account can promote (Facebook or Instagram for meta_ads, TikTok for tiktok_ads).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub post_id: Option<String>,
     ///Where platform_post_id lives: facebook, instagram or tiktok.
@@ -12328,7 +12938,7 @@ pub struct Account {
     ///[optional] Profile biography or description
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bio: Option<String>,
-    ///[always] SocialAPI brand ID this account belongs to
+    ///[always] SocialAPI.ai brand ID this account belongs to
     pub brand_id: String,
     ///[optional] LinkedIn only: "profile" for a member profile, "organization" for a company Page. Absent for every other account
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -13003,6 +13613,23 @@ impl CreateKeyResponse {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
+pub struct CreateSavedReplyParams {
+    ///The reply itself, 1 to 4096 characters. Line breaks are kept. Required.
+    ///Constraint: minLength=1, maxLength=4096
+    pub text: String,
+    ///Name shown in the list, 1 to 100 characters. Required.
+    ///Constraint: minLength=1, maxLength=100
+    pub title: String,
+}
+impl CreateSavedReplyParams {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(text: String, title: String) -> Self {
+        Self { text, title }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
 pub struct CreateWebhookResponse {
     pub events: Option<Vec<String>>,
     pub id: String,
@@ -13437,16 +14064,6 @@ impl ReplyReviewRequest {
         Self { account_id, text }
     }
 }
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-#[non_exhaustive]
-pub struct ReplyToCommentRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub account_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub comment_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct ReplyToCommentSuccessResponse {
@@ -13684,7 +14301,7 @@ pub struct UnpublishRequest {
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
 pub struct UpdateAccountPermissionsRequest {
-    ///Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers; posts published through SocialAPI are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
+    ///Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers; posts published through SocialAPI.ai are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
@@ -13792,6 +14409,18 @@ pub struct UpdatePageRequest {
     pub is_active: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_default: Option<bool>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct UpdateSavedReplyParams {
+    ///New text, 1 to 4096 characters. Line breaks are kept.
+    ///Constraint: minLength=1, maxLength=4096
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    ///New title, 1 to 100 characters.
+    ///Constraint: minLength=1, maxLength=100
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
