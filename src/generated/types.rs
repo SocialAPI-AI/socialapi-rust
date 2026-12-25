@@ -8554,7 +8554,7 @@ pub struct CreateAutomationParams {
     pub follow_gate: Option<FollowGate>,
     ///1 to 100 characters
     pub name: String,
-    ///Reach each person at most once. A run in which every action failed does not count. Defaults to false
+    ///Reach each person at most once. A run in which nothing was sent and nothing is waiting does not count. Defaults to false
     #[serde(skip_serializing_if = "Option::is_none")]
     pub once_per_person: Option<bool>,
     ///Up to 100 platform post ids, each 1 to 100 characters, a comment must be on. Omitted means every post. Comment trigger only
@@ -9840,19 +9840,25 @@ pub struct Automation {
     pub fired_count: i64,
     pub id: String,
     pub name: String,
-    ///Reach each person at most once. A run in which every action failed does not count
+    ///Reach each person at most once. A run in which nothing was sent and nothing is waiting does not count
     pub once_per_person: bool,
     ///Up to 100 platform post ids, each 1 to 100 characters, a comment must be on. Omitted means every post. Comment trigger only
     #[serde(skip_serializing_if = "Option::is_none")]
     pub post_ids: Option<Vec<String>>,
+    ///Whether the account can send at its normal pace right now
+    pub sending: AutomationSending,
     ///Actions carried out successfully
     pub sent_count: i64,
+    ///Actions not sent because of a limit or a change to the automation
+    pub skipped_count: i64,
     pub status: AutomationStatus,
     ///Up to 10 Steps forming a graph. One must have the key "start"
     pub steps: Vec<Step>,
     ///The kind of inbound event that fires the Automation
     pub trigger: AutomationTrigger,
     pub updated_at: chrono::DateTime<chrono::Utc>,
+    ///Actions waiting right now. Each will be sent, fail or be skipped later
+    pub waiting_count: i64,
 }
 impl Automation {
     /// Construct this model with every required field.
@@ -9865,11 +9871,14 @@ impl Automation {
         id: String,
         name: String,
         once_per_person: bool,
+        sending: AutomationSending,
         sent_count: i64,
+        skipped_count: i64,
         status: AutomationStatus,
         steps: Vec<Step>,
         trigger: AutomationTrigger,
         updated_at: chrono::DateTime<chrono::Utc>,
+        waiting_count: i64,
     ) -> Self {
         Self {
             account_id,
@@ -9879,11 +9888,14 @@ impl Automation {
             id,
             name,
             once_per_person,
+            sending,
             sent_count,
+            skipped_count,
             status,
             steps,
             trigger,
             updated_at,
+            waiting_count,
             post_ids: None,
         }
     }
@@ -10205,6 +10217,135 @@ impl ::std::fmt::Display for AutomationStatus {
     }
 }
 impl AsRef<str> for AutomationStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct AutomationSending {
+    ///Omitted when status is normal. For held, platform_block: Meta blocked the account for a time and nothing is sent. platform_limit: Meta's own rate limit was reached and nothing is sent. messaging_restricted: Meta stopped private replies and DMs, which can last weeks, while public replies go on. For slowed, recent_block: Meta blocked the account a short time ago, so public replies are accepted at a slower pace. volume: many comments or messages arrived in a short time
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<AutomationSendingReason>,
+    ///normal: actions are sent as usual. slowed: some public replies are spread out or skipped, and other actions may wait. held: the platform stopped sending from the account, reason says what is stopped
+    pub status: AutomationSendingStatus,
+    ///When the state named by reason ends. For messaging_restricted it is the date Meta named, or when sending is tried next if Meta named none, and it can move later. Omitted for volume and when status is normal
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub until: Option<chrono::DateTime<chrono::Utc>>,
+}
+impl AutomationSending {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(status: AutomationSendingStatus) -> Self {
+        Self {
+            status,
+            reason: None,
+            until: None,
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AutomationSendingStatus {
+    Normal,
+    Slowed,
+    Held,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for AutomationSendingStatus {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "normal" => Ok(AutomationSendingStatus::Normal),
+            "slowed" => Ok(AutomationSendingStatus::Slowed),
+            "held" => Ok(AutomationSendingStatus::Held),
+            _ => Ok(AutomationSendingStatus::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for AutomationSendingStatus {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl AutomationSendingStatus {
+    pub fn as_str(&self) -> &str {
+        match self {
+            AutomationSendingStatus::Normal => "normal",
+            AutomationSendingStatus::Slowed => "slowed",
+            AutomationSendingStatus::Held => "held",
+            AutomationSendingStatus::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for AutomationSendingStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for AutomationSendingStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AutomationSendingReason {
+    PlatformBlock,
+    PlatformLimit,
+    MessagingRestricted,
+    RecentBlock,
+    Volume,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for AutomationSendingReason {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "platform_block" => Ok(AutomationSendingReason::PlatformBlock),
+            "platform_limit" => Ok(AutomationSendingReason::PlatformLimit),
+            "messaging_restricted" => Ok(AutomationSendingReason::MessagingRestricted),
+            "recent_block" => Ok(AutomationSendingReason::RecentBlock),
+            "volume" => Ok(AutomationSendingReason::Volume),
+            _ => Ok(AutomationSendingReason::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for AutomationSendingReason {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl AutomationSendingReason {
+    pub fn as_str(&self) -> &str {
+        match self {
+            AutomationSendingReason::PlatformBlock => "platform_block",
+            AutomationSendingReason::PlatformLimit => "platform_limit",
+            AutomationSendingReason::MessagingRestricted => "messaging_restricted",
+            AutomationSendingReason::RecentBlock => "recent_block",
+            AutomationSendingReason::Volume => "volume",
+            AutomationSendingReason::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for AutomationSendingReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for AutomationSendingReason {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -12571,9 +12712,13 @@ pub struct AdRaw {
 #[non_exhaustive]
 pub struct ActionOutcome {
     pub action: String,
-    ///The error code the same API call would have returned
+    ///Only with failed. The error code the same API call would have returned
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    ///Only with skipped. rate_limit: many comments arrived in a short time and there was no room for this public reply. repeated_text: every text of the public reply was used too often in a short time, so add more texts. already_replied: another automation already replied to this comment in public. account_held: the platform had stopped sending from the account. expired: a private reply or DM could not be sent in the time it may wait. automation_changed: the automation was paused, or the step or action removed, while it waited
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skip_reason: Option<ActionSkipReason>,
+    ///sent: carried out. failed: refused with an error, see error_code. waiting: will be sent later, then changes to sent, failed or skipped. A public reply waits up to 15 minutes, a private reply up to 24 hours, a DM up to 23. skipped: will not be sent, because of a limit or a change to the automation, see skip_reason
     pub status: ActionOutcomeStatus,
 }
 impl ActionOutcome {
@@ -12584,13 +12729,75 @@ impl ActionOutcome {
             action,
             status,
             error_code: None,
+            skip_reason: None,
         }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ActionSkipReason {
+    RateLimit,
+    RepeatedText,
+    AlreadyReplied,
+    AccountHeld,
+    Expired,
+    AutomationChanged,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for ActionSkipReason {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "rate_limit" => Ok(ActionSkipReason::RateLimit),
+            "repeated_text" => Ok(ActionSkipReason::RepeatedText),
+            "already_replied" => Ok(ActionSkipReason::AlreadyReplied),
+            "account_held" => Ok(ActionSkipReason::AccountHeld),
+            "expired" => Ok(ActionSkipReason::Expired),
+            "automation_changed" => Ok(ActionSkipReason::AutomationChanged),
+            _ => Ok(ActionSkipReason::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for ActionSkipReason {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl ActionSkipReason {
+    pub fn as_str(&self) -> &str {
+        match self {
+            ActionSkipReason::RateLimit => "rate_limit",
+            ActionSkipReason::RepeatedText => "repeated_text",
+            ActionSkipReason::AlreadyReplied => "already_replied",
+            ActionSkipReason::AccountHeld => "account_held",
+            ActionSkipReason::Expired => "expired",
+            ActionSkipReason::AutomationChanged => "automation_changed",
+            ActionSkipReason::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for ActionSkipReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ActionSkipReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
     }
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ActionOutcomeStatus {
     Sent,
     Failed,
+    Waiting,
+    Skipped,
     /// Custom or unknown model identifier
     Custom(String),
 }
@@ -12603,6 +12810,8 @@ impl<'de> serde::Deserialize<'de> for ActionOutcomeStatus {
         match value.as_str() {
             "sent" => Ok(ActionOutcomeStatus::Sent),
             "failed" => Ok(ActionOutcomeStatus::Failed),
+            "waiting" => Ok(ActionOutcomeStatus::Waiting),
+            "skipped" => Ok(ActionOutcomeStatus::Skipped),
             _ => Ok(ActionOutcomeStatus::Custom(value)),
         }
     }
@@ -12620,6 +12829,8 @@ impl ActionOutcomeStatus {
         match self {
             ActionOutcomeStatus::Sent => "sent",
             ActionOutcomeStatus::Failed => "failed",
+            ActionOutcomeStatus::Waiting => "waiting",
+            ActionOutcomeStatus::Skipped => "skipped",
             ActionOutcomeStatus::Custom(s) => s.as_str(),
         }
     }
@@ -12663,7 +12874,7 @@ impl Action {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct TextAction {
-    ///1 to 10 variants, each 1 to 1000 characters, or at most 640 for a private_reply or send_dm whose step has buttons; one is picked at random each time
+    ///1 to 10 variants, each 1 to 1000 characters, or at most 640 for a private_reply or send_dm whose step has buttons. A public reply uses the text that has gone unused the longest, a private reply or DM picks one at random. Give each public reply at least 5 different texts, because one text goes out only so often in a short time
     pub texts: Vec<String>,
 }
 impl TextAction {
