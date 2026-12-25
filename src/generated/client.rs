@@ -303,6 +303,35 @@ fn __pct_encode_path_segment(s: &str) -> String {
 }
 ///Allowed values for the `granularity` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum CountTwitterPostsGranularity {
+    #[serde(rename = "minute")]
+    Minute,
+    #[serde(rename = "hour")]
+    Hour,
+    #[serde(rename = "day")]
+    Day,
+}
+impl CountTwitterPostsGranularity {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Minute => "minute",
+            Self::Hour => "hour",
+            Self::Day => "day",
+        }
+    }
+}
+impl std::fmt::Display for CountTwitterPostsGranularity {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CountTwitterPostsGranularity {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `granularity` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum GetAdInsightsGranularity {
     #[serde(rename = "day")]
     Day,
@@ -568,6 +597,16 @@ pub enum AddGoogleManagerApiError {
 pub enum AddMessageReactionApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `addTwitterBookmark`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum AddTwitterBookmarkApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `addTwitterListMember`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum AddTwitterListMemberApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `assignFacebookPage`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum AssignFacebookPageApiError {
@@ -591,6 +630,11 @@ pub enum BoostPostApiError {
 ///Typed error responses for `connectAccount`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ConnectAccountApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `countTwitterPosts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CountTwitterPostsApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `createAd`. One variant per declared non-2xx response.
@@ -677,6 +721,16 @@ pub enum CreateQueueApiError {
 ///Typed error responses for `createSavedReply`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateSavedReplyApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `createTwitterArticle`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateTwitterArticleApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `createTwitterList`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateTwitterListApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `createWebhook`. One variant per declared non-2xx response.
@@ -772,6 +826,11 @@ pub enum DeleteQueueApiError {
 ///Typed error responses for `deleteSavedReply`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteSavedReplyApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `deleteTwitterList`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteTwitterListApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `deleteWebhook`. One variant per declared non-2xx response.
@@ -1022,6 +1081,26 @@ pub enum GetThreadsInsightsApiError {
 ///Typed error responses for `getTiktokAccountSummary`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetTiktokAccountSummaryApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `getTwitterCommunity`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetTwitterCommunityApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `getTwitterList`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetTwitterListApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `getTwitterPost`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetTwitterPostApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `getTwitterSpace`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetTwitterSpaceApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `getUsage`. One variant per declared non-2xx response.
@@ -1314,6 +1393,86 @@ pub enum ListTiktokSoundGenresApiError {
 pub enum ListTiktokSoundsApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `listTwitterBookmarkFolderPosts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterBookmarkFolderPostsApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterBookmarkFolders`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterBookmarkFoldersApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterBookmarks`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterBookmarksApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterFollowers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterFollowersApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterFollowing`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterFollowingApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterLikedPosts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterLikedPostsApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterLikingUsers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterLikingUsersApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterListMembers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterListMembersApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterListPosts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterListPostsApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterLists`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterListsApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterMutes`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterMutesApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterPostQuotes`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterPostQuotesApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterPostRepostedBy`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterPostRepostedByApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterPostReposts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterPostRepostsApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterSpaces`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterSpacesApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `listTwitterTrends`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTwitterTrendsApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `listWebhookDeliveries`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListWebhookDeliveriesApiError {
@@ -1339,6 +1498,11 @@ pub enum ListWhatsappTemplatesApiError {
 pub enum LookupThreadsProfileApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `lookupTwitterUsers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupTwitterUsersApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `markConversationRead`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum MarkConversationReadApiError {
@@ -1347,6 +1511,11 @@ pub enum MarkConversationReadApiError {
 ///Typed error responses for `moderateYoutubeComment`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ModerateYoutubeCommentApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `muteTwitterUser`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum MuteTwitterUserApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `previewQueue`. One variant per declared non-2xx response.
@@ -1358,6 +1527,11 @@ pub enum PreviewQueueApiError {
 #[derive(Debug, Clone)]
 pub enum PublishPostApiError {
     Status422(PostResponse),
+    Default(ErrorResponse),
+}
+///Typed error responses for `publishTwitterArticle`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum PublishTwitterArticleApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `registerWhatsappPhoneNumber`. One variant per declared non-2xx response.
@@ -1380,6 +1554,16 @@ pub enum RemoveGoogleManagerApiError {
 pub enum RemoveMessageReactionApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `removeTwitterBookmark`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum RemoveTwitterBookmarkApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `removeTwitterListMember`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum RemoveTwitterListMemberApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `replyToComment`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ReplyToCommentApiError {
@@ -1393,6 +1577,11 @@ pub enum ReplyToMentionApiError {
 ///Typed error responses for `replyToReview`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ReplyToReviewApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `repostTwitterPost`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum RepostTwitterPostApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `requestWhatsappVerificationCode`. One variant per declared non-2xx response.
@@ -1433,6 +1622,26 @@ pub enum RunAdsQueryApiError {
 ///Typed error responses for `searchAdTargeting`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchAdTargetingApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `searchTwitterCommunities`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchTwitterCommunitiesApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `searchTwitterNews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchTwitterNewsApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `searchTwitterPosts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchTwitterPostsApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `searchTwitterUsers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchTwitterUsersApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `selectPendingConnection`. One variant per declared non-2xx response.
@@ -1500,6 +1709,11 @@ pub enum SyncYoutubeVideosApiError {
 pub enum TestWebhookApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `undoTwitterRepost`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UndoTwitterRepostApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `unhideComment`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UnhideCommentApiError {
@@ -1508,6 +1722,11 @@ pub enum UnhideCommentApiError {
 ///Typed error responses for `unlikeComment`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UnlikeCommentApiError {
+    Default(ErrorResponse),
+}
+///Typed error responses for `unmuteTwitterUser`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UnmuteTwitterUserApiError {
     Default(ErrorResponse),
 }
 ///Typed error responses for `unpublishPost`. One variant per declared non-2xx response.
@@ -1620,6 +1839,11 @@ pub enum UpdateQueueApiError {
 pub enum UpdateSavedReplyApiError {
     Default(ErrorResponse),
 }
+///Typed error responses for `updateTwitterList`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateTwitterListApiError {
+    Default(ErrorResponse),
+}
 ///Typed error responses for `updateWebhook`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateWebhookApiError {
@@ -1703,6 +1927,33 @@ impl<'a> AddAdAudienceMembersBuilder<'a> {
         self.client
             .add_ad_audience_members(self.account_id, self.audience_id, self.request)
             .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "addTwitterBookmark", "`.")]
+#[must_use]
+pub struct AddTwitterBookmarkBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    request: AddTwitterBookmarkRequest,
+}
+impl<'a> AddTwitterBookmarkBuilder<'a> {
+    /// Replace the complete request body.
+    #[must_use]
+    pub fn request(mut self, request: AddTwitterBookmarkRequest) -> Self {
+        self.request = request;
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "folder_id", "`.")]
+    #[must_use]
+    pub fn folder_id(mut self, folder_id: String) -> Self {
+        self.request.folder_id = Some(folder_id);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<SuccessResponse, ApiOpError<AddTwitterBookmarkApiError>> {
+        self.client.add_twitter_bookmark(self.account_id, self.request).await
     }
 }
 #[doc = concat!("Additive request builder for `", "assignGoogleLocation", "`.")]
@@ -1845,6 +2096,12 @@ impl<'a> ConnectAccountBuilder<'a> {
         self.request.brand_id = Some(brand_id);
         self
     }
+    #[doc = concat!("Set the optional request-body field `", "extra_permissions", "`.")]
+    #[must_use]
+    pub fn extra_permissions(mut self, extra_permissions: Vec<String>) -> Self {
+        self.request.extra_permissions = Some(extra_permissions);
+        self
+    }
     #[doc = concat!("Set the optional request-body field `", "manager_email", "`.")]
     #[must_use]
     pub fn manager_email(mut self, manager_email: String) -> Self {
@@ -1892,6 +2149,66 @@ impl<'a> ConnectAccountBuilder<'a> {
         self,
     ) -> Result<ConnectAccountResult, ApiOpError<ConnectAccountApiError>> {
         self.client.connect_account(self.request).await
+    }
+}
+#[doc = concat!("Additive request builder for `", "countTwitterPosts", "`.")]
+#[must_use]
+pub struct CountTwitterPostsBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    query: String,
+    archive: Option<bool>,
+    start_time: Option<String>,
+    end_time: Option<String>,
+    granularity: Option<CountTwitterPostsGranularity>,
+    cursor: Option<String>,
+}
+impl<'a> CountTwitterPostsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "archive", "` operation parameter.")]
+    #[must_use]
+    pub fn archive(mut self, archive: bool) -> Self {
+        self.archive = Some(archive);
+        self
+    }
+    #[doc = concat!("Set the optional `", "start_time", "` operation parameter.")]
+    #[must_use]
+    pub fn start_time(mut self, start_time: impl Into<String>) -> Self {
+        self.start_time = Some(start_time.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "end_time", "` operation parameter.")]
+    #[must_use]
+    pub fn end_time(mut self, end_time: impl Into<String>) -> Self {
+        self.end_time = Some(end_time.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "granularity", "` operation parameter.")]
+    #[must_use]
+    pub fn granularity(mut self, granularity: CountTwitterPostsGranularity) -> Self {
+        self.granularity = Some(granularity);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterPostCountsResponse, ApiOpError<CountTwitterPostsApiError>> {
+        self.client
+            .count_twitter_posts(
+                self.account_id,
+                self.query,
+                self.archive,
+                self.start_time,
+                self.end_time,
+                self.granularity,
+                self.cursor,
+            )
+            .await
     }
 }
 #[doc = concat!("Additive request builder for `", "createAd", "`.")]
@@ -2666,6 +2983,66 @@ impl<'a> CreateQueueBuilder<'a> {
         self.client.create_queue(self.request).await
     }
 }
+#[doc = concat!("Additive request builder for `", "createTwitterArticle", "`.")]
+#[must_use]
+pub struct CreateTwitterArticleBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    request: TwitterArticleDraft,
+}
+impl<'a> CreateTwitterArticleBuilder<'a> {
+    /// Replace the complete request body.
+    #[must_use]
+    pub fn request(mut self, request: TwitterArticleDraft) -> Self {
+        self.request = request;
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "cover_media", "`.")]
+    #[must_use]
+    pub fn cover_media(mut self, cover_media: TwitterArticleCover) -> Self {
+        self.request.cover_media = Some(cover_media);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterArticleResponse, ApiOpError<CreateTwitterArticleApiError>> {
+        self.client.create_twitter_article(self.account_id, self.request).await
+    }
+}
+#[doc = concat!("Additive request builder for `", "createTwitterList", "`.")]
+#[must_use]
+pub struct CreateTwitterListBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    request: CreateTwitterListRequest,
+}
+impl<'a> CreateTwitterListBuilder<'a> {
+    /// Replace the complete request body.
+    #[must_use]
+    pub fn request(mut self, request: CreateTwitterListRequest) -> Self {
+        self.request = request;
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "description", "`.")]
+    #[must_use]
+    pub fn description(mut self, description: String) -> Self {
+        self.request.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "private", "`.")]
+    #[must_use]
+    pub fn private(mut self, private: bool) -> Self {
+        self.request.private = Some(private);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterList, ApiOpError<CreateTwitterListApiError>> {
+        self.client.create_twitter_list(self.account_id, self.request).await
+    }
+}
 #[doc = concat!("Additive request builder for `", "getAccountAnalytics", "`.")]
 #[must_use]
 pub struct GetAccountAnalyticsBuilder<'a> {
@@ -3204,6 +3581,27 @@ impl<'a> GetPostAnalyticsBuilder<'a> {
                 self.dimension,
             )
             .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "getPostMetrics", "`.")]
+#[must_use]
+pub struct GetPostMetricsBuilder<'a> {
+    client: &'a HttpClient,
+    post_id: String,
+    private_metrics: Option<bool>,
+}
+impl<'a> GetPostMetricsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "private_metrics", "` operation parameter.")]
+    #[must_use]
+    pub fn private_metrics(mut self, private_metrics: bool) -> Self {
+        self.private_metrics = Some(private_metrics);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<MetricsResponseWrapper, ApiOpError<GetPostMetricsApiError>> {
+        self.client.get_post_metrics(self.post_id, self.private_metrics).await
     }
 }
 #[doc = concat!("Additive request builder for `", "getThreadsInsights", "`.")]
@@ -4252,6 +4650,7 @@ pub struct ListMentionsBuilder<'a> {
     client: &'a HttpClient,
     account_id: String,
     since: Option<String>,
+    since_id: Option<String>,
     limit: Option<i64>,
     cursor: Option<String>,
 }
@@ -4260,6 +4659,12 @@ impl<'a> ListMentionsBuilder<'a> {
     #[must_use]
     pub fn since(mut self, since: impl Into<String>) -> Self {
         self.since = Some(since.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "since_id", "` operation parameter.")]
+    #[must_use]
+    pub fn since_id(mut self, since_id: impl Into<String>) -> Self {
+        self.since_id = Some(since_id.into());
         self
     }
     #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
@@ -4279,7 +4684,13 @@ impl<'a> ListMentionsBuilder<'a> {
         self,
     ) -> Result<MentionsListResponse, ApiOpError<ListMentionsApiError>> {
         self.client
-            .list_mentions(self.account_id, self.since, self.limit, self.cursor)
+            .list_mentions(
+                self.account_id,
+                self.since,
+                self.since_id,
+                self.limit,
+                self.cursor,
+            )
             .await
     }
 }
@@ -4561,6 +4972,544 @@ impl<'a> ListTiktokSoundsBuilder<'a> {
             .await
     }
 }
+#[doc = concat!(
+    "Additive request builder for `", "listTwitterBookmarkFolderPosts", "`."
+)]
+#[must_use]
+pub struct ListTwitterBookmarkFolderPostsBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    folder_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterBookmarkFolderPostsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<
+        TwitterPostIDListResponse,
+        ApiOpError<ListTwitterBookmarkFolderPostsApiError>,
+    > {
+        self.client
+            .list_twitter_bookmark_folder_posts(
+                self.account_id,
+                self.folder_id,
+                self.limit,
+                self.cursor,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterBookmarkFolders", "`.")]
+#[must_use]
+pub struct ListTwitterBookmarkFoldersBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterBookmarkFoldersBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<
+        TwitterBookmarkFolderListResponse,
+        ApiOpError<ListTwitterBookmarkFoldersApiError>,
+    > {
+        self.client
+            .list_twitter_bookmark_folders(self.account_id, self.limit, self.cursor)
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterBookmarks", "`.")]
+#[must_use]
+pub struct ListTwitterBookmarksBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterBookmarksBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterPostListResponse, ApiOpError<ListTwitterBookmarksApiError>> {
+        self.client
+            .list_twitter_bookmarks(self.account_id, self.limit, self.cursor)
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterFollowers", "`.")]
+#[must_use]
+pub struct ListTwitterFollowersBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterFollowersBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterFollowersApiError>> {
+        self.client
+            .list_twitter_followers(self.account_id, self.limit, self.cursor)
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterFollowing", "`.")]
+#[must_use]
+pub struct ListTwitterFollowingBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterFollowingBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterFollowingApiError>> {
+        self.client
+            .list_twitter_following(self.account_id, self.limit, self.cursor)
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterLikedPosts", "`.")]
+#[must_use]
+pub struct ListTwitterLikedPostsBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterLikedPostsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterPostListResponse, ApiOpError<ListTwitterLikedPostsApiError>> {
+        self.client
+            .list_twitter_liked_posts(self.account_id, self.limit, self.cursor)
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterLikingUsers", "`.")]
+#[must_use]
+pub struct ListTwitterLikingUsersBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    post_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterLikingUsersBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterLikingUsersApiError>> {
+        self.client
+            .list_twitter_liking_users(
+                self.account_id,
+                self.post_id,
+                self.limit,
+                self.cursor,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterListMembers", "`.")]
+#[must_use]
+pub struct ListTwitterListMembersBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    list_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterListMembersBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterListMembersApiError>> {
+        self.client
+            .list_twitter_list_members(
+                self.account_id,
+                self.list_id,
+                self.limit,
+                self.cursor,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterListPosts", "`.")]
+#[must_use]
+pub struct ListTwitterListPostsBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    list_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterListPostsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterPostListResponse, ApiOpError<ListTwitterListPostsApiError>> {
+        self.client
+            .list_twitter_list_posts(
+                self.account_id,
+                self.list_id,
+                self.limit,
+                self.cursor,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterLists", "`.")]
+#[must_use]
+pub struct ListTwitterListsBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterListsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterListsResponse, ApiOpError<ListTwitterListsApiError>> {
+        self.client.list_twitter_lists(self.account_id, self.limit, self.cursor).await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterMutes", "`.")]
+#[must_use]
+pub struct ListTwitterMutesBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterMutesBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterMutesApiError>> {
+        self.client.list_twitter_mutes(self.account_id, self.limit, self.cursor).await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterPostQuotes", "`.")]
+#[must_use]
+pub struct ListTwitterPostQuotesBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    post_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterPostQuotesBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterPostListResponse, ApiOpError<ListTwitterPostQuotesApiError>> {
+        self.client
+            .list_twitter_post_quotes(
+                self.account_id,
+                self.post_id,
+                self.limit,
+                self.cursor,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterPostRepostedBy", "`.")]
+#[must_use]
+pub struct ListTwitterPostRepostedByBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    post_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterPostRepostedByBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterPostRepostedByApiError>> {
+        self.client
+            .list_twitter_post_reposted_by(
+                self.account_id,
+                self.post_id,
+                self.limit,
+                self.cursor,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterPostReposts", "`.")]
+#[must_use]
+pub struct ListTwitterPostRepostsBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    post_id: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> ListTwitterPostRepostsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterPostListResponse, ApiOpError<ListTwitterPostRepostsApiError>> {
+        self.client
+            .list_twitter_post_reposts(
+                self.account_id,
+                self.post_id,
+                self.limit,
+                self.cursor,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterSpaces", "`.")]
+#[must_use]
+pub struct ListTwitterSpacesBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    ids: Option<String>,
+    creator_ids: Option<String>,
+    query: Option<String>,
+    limit: Option<i64>,
+}
+impl<'a> ListTwitterSpacesBuilder<'a> {
+    #[doc = concat!("Set the optional `", "ids", "` operation parameter.")]
+    #[must_use]
+    pub fn ids(mut self, ids: impl Into<String>) -> Self {
+        self.ids = Some(ids.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "creator_ids", "` operation parameter.")]
+    #[must_use]
+    pub fn creator_ids(mut self, creator_ids: impl Into<String>) -> Self {
+        self.creator_ids = Some(creator_ids.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "query", "` operation parameter.")]
+    #[must_use]
+    pub fn query(mut self, query: impl Into<String>) -> Self {
+        self.query = Some(query.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterSpaceListResponse, ApiOpError<ListTwitterSpacesApiError>> {
+        self.client
+            .list_twitter_spaces(
+                self.account_id,
+                self.ids,
+                self.creator_ids,
+                self.query,
+                self.limit,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "listTwitterTrends", "`.")]
+#[must_use]
+pub struct ListTwitterTrendsBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    woeid: i64,
+    limit: Option<i64>,
+}
+impl<'a> ListTwitterTrendsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterTrendListResponse, ApiOpError<ListTwitterTrendsApiError>> {
+        self.client.list_twitter_trends(self.account_id, self.woeid, self.limit).await
+    }
+}
 #[doc = concat!("Additive request builder for `", "listWebhookDeliveries", "`.")]
 #[must_use]
 pub struct ListWebhookDeliveriesBuilder<'a> {
@@ -4642,6 +5591,34 @@ impl<'a> ListWhatsappTemplatesBuilder<'a> {
         self.client
             .list_whatsapp_templates(self.account_id, self.limit, self.cursor)
             .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "lookupTwitterUsers", "`.")]
+#[must_use]
+pub struct LookupTwitterUsersBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    ids: Option<String>,
+    usernames: Option<String>,
+}
+impl<'a> LookupTwitterUsersBuilder<'a> {
+    #[doc = concat!("Set the optional `", "ids", "` operation parameter.")]
+    #[must_use]
+    pub fn ids(mut self, ids: impl Into<String>) -> Self {
+        self.ids = Some(ids.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "usernames", "` operation parameter.")]
+    #[must_use]
+    pub fn usernames(mut self, usernames: impl Into<String>) -> Self {
+        self.usernames = Some(usernames.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterUserLookupResponse, ApiOpError<LookupTwitterUsersApiError>> {
+        self.client.lookup_twitter_users(self.account_id, self.ids, self.usernames).await
     }
 }
 #[doc = concat!("Additive request builder for `", "moderateYoutubeComment", "`.")]
@@ -4859,6 +5836,172 @@ impl<'a> SearchAdTargetingBuilder<'a> {
     ) -> Result<AdTargetingSearchResponse, ApiOpError<SearchAdTargetingApiError>> {
         self.client
             .search_ad_targeting(self.account_id, self.r#type, self.q, self.limit)
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "searchTwitterCommunities", "`.")]
+#[must_use]
+pub struct SearchTwitterCommunitiesBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    query: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> SearchTwitterCommunitiesBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<
+        TwitterCommunityListResponse,
+        ApiOpError<SearchTwitterCommunitiesApiError>,
+    > {
+        self.client
+            .search_twitter_communities(
+                self.account_id,
+                self.query,
+                self.limit,
+                self.cursor,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "searchTwitterNews", "`.")]
+#[must_use]
+pub struct SearchTwitterNewsBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    query: String,
+    max_age_hours: Option<i64>,
+    limit: Option<i64>,
+}
+impl<'a> SearchTwitterNewsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "max_age_hours", "` operation parameter.")]
+    #[must_use]
+    pub fn max_age_hours(mut self, max_age_hours: i64) -> Self {
+        self.max_age_hours = Some(max_age_hours);
+        self
+    }
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterNewsListResponse, ApiOpError<SearchTwitterNewsApiError>> {
+        self.client
+            .search_twitter_news(
+                self.account_id,
+                self.query,
+                self.max_age_hours,
+                self.limit,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "searchTwitterPosts", "`.")]
+#[must_use]
+pub struct SearchTwitterPostsBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    query: String,
+    archive: Option<bool>,
+    start_time: Option<String>,
+    end_time: Option<String>,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> SearchTwitterPostsBuilder<'a> {
+    #[doc = concat!("Set the optional `", "archive", "` operation parameter.")]
+    #[must_use]
+    pub fn archive(mut self, archive: bool) -> Self {
+        self.archive = Some(archive);
+        self
+    }
+    #[doc = concat!("Set the optional `", "start_time", "` operation parameter.")]
+    #[must_use]
+    pub fn start_time(mut self, start_time: impl Into<String>) -> Self {
+        self.start_time = Some(start_time.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "end_time", "` operation parameter.")]
+    #[must_use]
+    pub fn end_time(mut self, end_time: impl Into<String>) -> Self {
+        self.end_time = Some(end_time.into());
+        self
+    }
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterPostListResponse, ApiOpError<SearchTwitterPostsApiError>> {
+        self.client
+            .search_twitter_posts(
+                self.account_id,
+                self.query,
+                self.archive,
+                self.start_time,
+                self.end_time,
+                self.limit,
+                self.cursor,
+            )
+            .await
+    }
+}
+#[doc = concat!("Additive request builder for `", "searchTwitterUsers", "`.")]
+#[must_use]
+pub struct SearchTwitterUsersBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    query: String,
+    limit: Option<i64>,
+    cursor: Option<String>,
+}
+impl<'a> SearchTwitterUsersBuilder<'a> {
+    #[doc = concat!("Set the optional `", "limit", "` operation parameter.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` operation parameter.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<TwitterUserListResponse, ApiOpError<SearchTwitterUsersApiError>> {
+        self.client
+            .search_twitter_users(self.account_id, self.query, self.limit, self.cursor)
             .await
     }
 }
@@ -5213,6 +6356,14 @@ impl<'a> UpdateAccountPermissionsBuilder<'a> {
     #[must_use]
     pub fn post_series_enabled(mut self, post_series_enabled: bool) -> Self {
         self.request.post_series_enabled = Some(post_series_enabled);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional request-body field `", "realtime_events_enabled", "`."
+    )]
+    #[must_use]
+    pub fn realtime_events_enabled(mut self, realtime_events_enabled: bool) -> Self {
+        self.request.realtime_events_enabled = Some(realtime_events_enabled);
         self
     }
     /// Send the request through the existing flat operation method.
@@ -6127,6 +7278,48 @@ impl<'a> UpdateSavedReplyBuilder<'a> {
         self.client.update_saved_reply(self.saved_reply_id, self.request).await
     }
 }
+#[doc = concat!("Additive request builder for `", "updateTwitterList", "`.")]
+#[must_use]
+pub struct UpdateTwitterListBuilder<'a> {
+    client: &'a HttpClient,
+    account_id: String,
+    list_id: String,
+    request: UpdateTwitterListRequest,
+}
+impl<'a> UpdateTwitterListBuilder<'a> {
+    /// Replace the complete request body.
+    #[must_use]
+    pub fn request(mut self, request: UpdateTwitterListRequest) -> Self {
+        self.request = request;
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "description", "`.")]
+    #[must_use]
+    pub fn description(mut self, description: String) -> Self {
+        self.request.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "name", "`.")]
+    #[must_use]
+    pub fn name(mut self, name: String) -> Self {
+        self.request.name = Some(name);
+        self
+    }
+    #[doc = concat!("Set the optional request-body field `", "private", "`.")]
+    #[must_use]
+    pub fn private(mut self, private: bool) -> Self {
+        self.request.private = Some(private);
+        self
+    }
+    /// Send the request through the existing flat operation method.
+    pub async fn send(
+        self,
+    ) -> Result<SuccessResponse, ApiOpError<UpdateTwitterListApiError>> {
+        self.client
+            .update_twitter_list(self.account_id, self.list_id, self.request)
+            .await
+    }
+}
 #[doc = concat!("Additive request builder for `", "updateWebhook", "`.")]
 #[must_use]
 pub struct UpdateWebhookBuilder<'a> {
@@ -6816,6 +8009,211 @@ impl HttpClient {
             )
         }
     }
+    /// Bookmark an X post
+    ///
+    /// Bookmarks a post for the X account, in a bookmark folder when you send folder_id. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `POST /platforms/twitter/accounts/{account_id}/bookmarks`
+    pub async fn add_twitter_bookmark(
+        &self,
+        account_id: impl AsRef<str>,
+        request: AddTwitterBookmarkRequest,
+    ) -> Result<SuccessResponse, ApiOpError<AddTwitterBookmarkApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/bookmarks",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<AddTwitterBookmarkApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(AddTwitterBookmarkApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Add a member to an X List
+    ///
+    /// Adds an X user to a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `POST /platforms/twitter/accounts/{account_id}/lists/{list_id}/members`
+    pub async fn add_twitter_list_member(
+        &self,
+        account_id: impl AsRef<str>,
+        list_id: impl AsRef<str>,
+        request: TwitterUserIDRequest,
+    ) -> Result<SuccessResponse, ApiOpError<AddTwitterListMemberApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/lists/{}/members",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(list_id.as_ref()))
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<AddTwitterListMemberApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(AddTwitterListMemberApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Assign a Facebook Page to a brand
     ///
     /// Assigns one Page from this login to the given brand. Each Page belongs to exactly one brand, so a Page another of your brands holds moves to the target brand. When facebook_page_selection is true, assigning beyond your plan's Facebook Pages per brand returns 403 platform.facebook.page_cap. A brand-restricted key can only move Pages held by brands on its list: any other Page returns 400 validation.page_not_granted.
@@ -7308,6 +8706,132 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(ConnectAccountApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Count X posts
+    ///
+    /// Returns how many public posts match a query, per minute, hour or day, without the posts. A count covers the last 7 days. With archive=true it covers every public post since March 2006, 31 days per page, and needs the Bearer Token of your X developer app saved with your X credentials. X bills your X developer app $0.005 per request, $0.010 with archive=true (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/search/posts/counts`
+    pub async fn count_twitter_posts(
+        &self,
+        account_id: impl AsRef<str>,
+        query: impl AsRef<str>,
+        archive: Option<bool>,
+        start_time: Option<impl AsRef<str>>,
+        end_time: Option<impl AsRef<str>>,
+        granularity: Option<CountTwitterPostsGranularity>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterPostCountsResponse, ApiOpError<CountTwitterPostsApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/search/posts/counts",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("query".to_string(), query.as_ref().to_string()));
+            if let Some(v) = archive {
+                query_params.push(("archive".to_string(), v.to_string()));
+            }
+            if let Some(v) = start_time {
+                query_params.push(("start_time".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = end_time {
+                query_params.push(("end_time".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = granularity {
+                query_params.push(("granularity".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<CountTwitterPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(CountTwitterPostsApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -8751,6 +10275,21 @@ impl HttpClient {
     /// Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
     /// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
     ///
+    /// X posts take these keys in `platform_data` (under `twitter` in the post's own `platform_data`). A post takes up to 20 photos, or one GIF, or one video, and so does each entry of `segments`.
+    /// - `poll`: `{"options": ["Yes", "No"], "duration_minutes": 1440}`. 2 to 4 options of at most 25 characters, open for 5 to 10080 minutes. Not together with media.
+    /// - `quote_tweet_id`: ID of the post to quote, as a string. X accepts it only from apps on its Enterprise plan.
+    /// - `clip`: `{"post_id": "1234567890", "start_seconds": 0, "end_seconds": 30}`, 5 to 60 seconds of the video of another post.
+    /// - `reply_settings`: who can reply, one of `following`, `mentionedUsers`, `subscribers` or `verified`. `community_id`: Community to post in. `made_with_ai` and `paid_partnership`: `true` to label the post.
+    /// - `tagged_user_ids`: at most 10 X user IDs, on photo posts.
+    /// - `alt_texts`: list of texts in the order of the media, at most 1000 characters each, on images. Send an empty string to skip one.
+    /// - `media_countries`: list of two-letter country codes. The media is shown only there.
+    /// - `sensitive_media`: list out of `adult_content`, `graphic_violence` and `other`, for all media of the post.
+    /// - `subtitles`: `[{"url": "https://example.com/en.srt", "language": "en", "name": "English"}]`, https URLs of SRT files, one per language, on a post with one video.
+    /// - `media_title`, `media_description` and `media_call_to_action`, on a post with one video. The last one takes one or more of `{"visit_site": {"url": "https://..."}, "watch_now": {"url": "https://..."}, "app_install": {"app_store_id": "...", "ipad_app_store_id": "...", "play_store_id": "..."}}`.
+    /// - `card_uri` and `direct_message_deep_link`: strings.
+    ///
+    /// `first_comment` works on Instagram, Facebook, YouTube and X. On X it is a reply of at most 280 characters, and X bills it to your X developer app as a second post.
+    ///
     /// `POST /posts`
     pub async fn create_post(
         &self,
@@ -9029,6 +10568,208 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(CreateSavedReplyApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Create an X Article draft
+    ///
+    /// Creates a draft of an X Article, a long post with a title, headings, lists and quotes. Publish it with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish. For plain text, send one block of type unstyled per paragraph. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `POST /platforms/twitter/accounts/{account_id}/articles`
+    pub async fn create_twitter_article(
+        &self,
+        account_id: impl AsRef<str>,
+        request: TwitterArticleDraft,
+    ) -> Result<TwitterArticleResponse, ApiOpError<CreateTwitterArticleApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/articles",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "201",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<CreateTwitterArticleApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(CreateTwitterArticleApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Create an X List
+    ///
+    /// Creates an X List owned by the account. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `POST /platforms/twitter/accounts/{account_id}/lists`
+    pub async fn create_twitter_list(
+        &self,
+        account_id: impl AsRef<str>,
+        request: CreateTwitterListRequest,
+    ) -> Result<TwitterList, ApiOpError<CreateTwitterListApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/lists",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "201",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<CreateTwitterListApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(CreateTwitterListApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -10742,6 +12483,105 @@ impl HttpClient {
             )
         }
     }
+    /// Delete an X List
+    ///
+    /// Deletes an X List the account owns. This cannot be undone. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `DELETE /platforms/twitter/accounts/{account_id}/lists/{list_id}`
+    pub async fn delete_twitter_list(
+        &self,
+        account_id: impl AsRef<str>,
+        list_id: impl AsRef<str>,
+    ) -> Result<SuccessResponse, ApiOpError<DeleteTwitterListApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/lists/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(list_id.as_ref()))
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<DeleteTwitterListApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(DeleteTwitterListApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Delete webhook endpoint
     ///
     /// Removes a webhook endpoint. Future events will not be delivered to this URL.
@@ -11453,6 +13293,8 @@ impl HttpClient {
     /// On Facebook and Pinterest the posting caps apply to each Page or board: set `page_id` to choose one. Without it, Facebook reports the default Page and Pinterest returns no `posts_*` keys.
     ///
     /// Other keys are platform-specific: `replies_remaining` and `replies_total` on Threads, the quota costs and `daily_replies_remaining` on YouTube, `write_points_per_hour` and `write_points_per_day` on Bluesky, `quality_rating` and `messaging_tier_cap` on WhatsApp, `remain` and `total` on Zalo. An account with no limits returns an empty object.
+    ///
+    /// X returns the credits and post reads of your own X developer app: `credit_balance_usd_cents`, `credit_prepaid_usd_cents` (can be negative) and `credit_free_usd_cents` in US dollar cents, and `post_reads_remaining`, `post_reads_total` and `post_reads_reset_day` (day of the month) for the monthly post reads. The post reads need a saved Bearer Token. A key X does not return is absent.
     ///
     /// `GET /accounts/{account_id}/limits`
     pub async fn get_account_limits(
@@ -12900,6 +14742,7 @@ impl HttpClient {
     ///
     /// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI.ai post ID or a platform post ID. Duplicate IDs are returned once.
     /// Each item has the same targets as GET /v1/posts/{post_id}/metrics. A post that cannot be read (not found, or a platform post ID that matches several posts) gets an `error` on its item instead of failing the request.
+    /// For X targets, X bills your X developer app $0.005 per post read, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for the author (https://docs.x.com/x-api/getting-started/pricing). One call can read more than one post.
     ///
     /// `GET /posts/metrics`
     pub async fn get_batch_post_metrics(
@@ -15732,17 +17575,29 @@ impl HttpClient {
     ///
     /// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI.ai post ID or a platform post ID.
     /// Instagram targets add views, reach and interactions, plus follows, profile visits and profile actions on feed posts, and watch time, skip rate and crossposted views on Reels. A metric the platform does not report for a post is omitted. If an Instagram target returns none of them, reconnect the account to grant the insights permission.
+    /// X targets add views and reposts, and video_views for a video. With private_metrics=true they also add profile_visits, interactions and link_clicks, plus total_watch_time_ms for a video. X gives these only for the connected account's own posts of the last 29 days and bills one more post read ($0.005) to your X app. If X refuses the read, the target has an error next to its other metrics.
+    /// For X targets, X bills your X developer app $0.005 per post read, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for the author (https://docs.x.com/x-api/getting-started/pricing). One call can read more than one post.
     ///
     /// `GET /posts/{post_id}/metrics`
     pub async fn get_post_metrics(
         &self,
         post_id: impl AsRef<str>,
+        private_metrics: Option<bool>,
     ) -> Result<MetricsResponseWrapper, ApiOpError<GetPostMetricsApiError>> {
         let request_url = format!(
             "{}{}", self.base_url, format!("/posts/{}/metrics",
             __pct_encode_path_segment(post_id.as_ref()))
         );
         let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = private_metrics {
+                query_params.push(("private_metrics".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -16124,6 +17979,403 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(GetTiktokAccountSummaryApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Get an X Community
+    ///
+    /// Returns one X Community. X asks for the lists extra permission here: connect the account with extra_permissions: ["lists"]. Search Communities works without it. X bills your X developer app $0.005 per Community returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/communities/{community_id}`
+    pub async fn get_twitter_community(
+        &self,
+        account_id: impl AsRef<str>,
+        community_id: impl AsRef<str>,
+    ) -> Result<TwitterCommunityResponse, ApiOpError<GetTwitterCommunityApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/communities/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(community_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<GetTwitterCommunityApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(GetTwitterCommunityApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Get an X List
+    ///
+    /// Returns an X List with its owner: any public List, or a private List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per List returned, and can also bill $0.010 for the user returned as its owner (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/lists/{list_id}`
+    pub async fn get_twitter_list(
+        &self,
+        account_id: impl AsRef<str>,
+        list_id: impl AsRef<str>,
+    ) -> Result<TwitterList, ApiOpError<GetTwitterListApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/lists/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(list_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<GetTwitterListApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(GetTwitterListApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Get an X post
+    ///
+    /// Returns one public post on X with its author and its public counts. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/posts/{post_id}`
+    pub async fn get_twitter_post(
+        &self,
+        account_id: impl AsRef<str>,
+        post_id: impl AsRef<str>,
+    ) -> Result<TwitterPostResponse, ApiOpError<GetTwitterPostApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/posts/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(post_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<GetTwitterPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(GetTwitterPostApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Get an X Space
+    ///
+    /// Returns a live or scheduled X Space with its creator. X does not return a Space that has ended. Needs the spaces extra permission: connect the account with extra_permissions: ["spaces"]. X bills your X developer app $0.005 per Space returned, and can also bill $0.010 for the user returned as its creator (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/spaces/{space_id}`
+    pub async fn get_twitter_space(
+        &self,
+        account_id: impl AsRef<str>,
+        space_id: impl AsRef<str>,
+    ) -> Result<TwitterSpace, ApiOpError<GetTwitterSpaceApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/spaces/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(space_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<GetTwitterSpaceApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(GetTwitterSpaceApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -19132,6 +21384,8 @@ impl HttpClient {
     ///
     /// Returns comments for a specific inbox post, including per-platform capability flags (can_reply, can_delete, can_hide, can_like, can_private_reply). Uses cursor-based pagination.
     ///
+    /// On X, can_reply is false on a comment that neither mentions nor quotes the account. X lets your app reply only to a post that does, or that the account wrote. Comments on an X post older than 7 days come from X's full archive, which your X developer app needs access to. Without that access you get only the comments of the last 7 days.
+    ///
     /// `GET /inbox/comments/{post_id}`
     pub async fn list_comments(
         &self,
@@ -21193,6 +23447,7 @@ impl HttpClient {
         &self,
         account_id: impl AsRef<str>,
         since: Option<impl AsRef<str>>,
+        since_id: Option<impl AsRef<str>>,
         limit: Option<i64>,
         cursor: Option<impl AsRef<str>>,
     ) -> Result<MentionsListResponse, ApiOpError<ListMentionsApiError>> {
@@ -21205,6 +23460,9 @@ impl HttpClient {
             let mut query_params: Vec<(String, String)> = Vec::new();
             if let Some(v) = since {
                 query_params.push(("since".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = since_id {
+                query_params.push(("since_id".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = limit {
                 query_params.push(("limit".to_string(), v.to_string()));
@@ -22385,6 +24643,1818 @@ impl HttpClient {
             )
         }
     }
+    /// List posts in an X bookmark folder
+    ///
+    /// Lists the ids of the posts in a bookmark folder. X returns only the ids, so look a post up by its id to read its text. Each page holds at most 20 posts, whatever the limit, and the last page can be empty. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/bookmark-folders/{folder_id}/posts`
+    pub async fn list_twitter_bookmark_folder_posts(
+        &self,
+        account_id: impl AsRef<str>,
+        folder_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<
+        TwitterPostIDListResponse,
+        ApiOpError<ListTwitterBookmarkFolderPostsApiError>,
+    > {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/bookmark-folders/{}/posts",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(folder_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterBookmarkFolderPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(
+                                ListTwitterBookmarkFolderPostsApiError::Default(v),
+                            );
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List X bookmark folders
+    ///
+    /// Lists the bookmark folders of the X account. Each page holds at most 20 folders, whatever the limit, and the last page can be empty. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/bookmark-folders`
+    pub async fn list_twitter_bookmark_folders(
+        &self,
+        account_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<
+        TwitterBookmarkFolderListResponse,
+        ApiOpError<ListTwitterBookmarkFoldersApiError>,
+    > {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/bookmark-folders",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterBookmarkFoldersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterBookmarkFoldersApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List X bookmarks
+    ///
+    /// Lists the posts the X account bookmarked, each with its author. X returns at most about the 800 most recent. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per post returned, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/bookmarks`
+    pub async fn list_twitter_bookmarks(
+        &self,
+        account_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterPostListResponse, ApiOpError<ListTwitterBookmarksApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/bookmarks",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterBookmarksApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterBookmarksApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List X followers
+    ///
+    /// Lists the followers of the X account. Needs the followers extra permission: connect the account with extra_permissions: ["followers"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/followers`
+    pub async fn list_twitter_followers(
+        &self,
+        account_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterFollowersApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/followers",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterFollowersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterFollowersApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List followed X users
+    ///
+    /// Lists the users the X account follows. Needs the followers extra permission: connect the account with extra_permissions: ["followers"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/following`
+    pub async fn list_twitter_following(
+        &self,
+        account_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterFollowingApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/following",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterFollowingApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterFollowingApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List liked X posts
+    ///
+    /// Lists the posts the X account liked, each with its author. X returns at least 5 posts per page, so limit must be 5 or more. Needs the likes extra permission: connect the account with extra_permissions: ["likes"]. X bills your X developer app $0.005 per post returned, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/liked-posts`
+    pub async fn list_twitter_liked_posts(
+        &self,
+        account_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterPostListResponse, ApiOpError<ListTwitterLikedPostsApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/liked-posts",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterLikedPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterLikedPostsApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List users who liked an X post
+    ///
+    /// Lists the users who liked a post. X returns at most 100 users for a post in total. Needs the likes extra permission: connect the account with extra_permissions: ["likes"]. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/liking-users`
+    pub async fn list_twitter_liking_users(
+        &self,
+        account_id: impl AsRef<str>,
+        post_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterLikingUsersApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/posts/{}/liking-users",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(post_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterLikingUsersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterLikingUsersApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List members of an X List
+    ///
+    /// Lists the members of an X List. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/lists/{list_id}/members`
+    pub async fn list_twitter_list_members(
+        &self,
+        account_id: impl AsRef<str>,
+        list_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterListMembersApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/lists/{}/members",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(list_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterListMembersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterListMembersApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List posts of an X List
+    ///
+    /// Lists the latest posts of the members of an X List, each with its author. X returns at most the 800 most recent. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/lists/{list_id}/posts`
+    pub async fn list_twitter_list_posts(
+        &self,
+        account_id: impl AsRef<str>,
+        list_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterPostListResponse, ApiOpError<ListTwitterListPostsApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/lists/{}/posts",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(list_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterListPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterListPostsApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List X Lists
+    ///
+    /// Lists the X Lists the account owns, private ones included. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per List returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/lists`
+    pub async fn list_twitter_lists(
+        &self,
+        account_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterListsResponse, ApiOpError<ListTwitterListsApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/lists",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterListsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterListsApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List muted X users
+    ///
+    /// Lists the users the X account muted. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/mutes`
+    pub async fn list_twitter_mutes(
+        &self,
+        account_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterMutesApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/mutes",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterMutesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterMutesApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List the quotes of an X post
+    ///
+    /// Returns the public posts that quote a post, each with its author. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/quotes`
+    pub async fn list_twitter_post_quotes(
+        &self,
+        account_id: impl AsRef<str>,
+        post_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterPostListResponse, ApiOpError<ListTwitterPostQuotesApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/posts/{}/quotes",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(post_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterPostQuotesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterPostQuotesApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List who reposted an X post
+    ///
+    /// Returns the users who reposted a post. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by`
+    pub async fn list_twitter_post_reposted_by(
+        &self,
+        account_id: impl AsRef<str>,
+        post_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterUserListResponse, ApiOpError<ListTwitterPostRepostedByApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/posts/{}/reposted-by",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(post_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterPostRepostedByApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterPostRepostedByApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List the reposts of an X post
+    ///
+    /// Returns the reposts of a post, as posts with their author. To get only the users, call GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposts`
+    pub async fn list_twitter_post_reposts(
+        &self,
+        account_id: impl AsRef<str>,
+        post_id: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterPostListResponse, ApiOpError<ListTwitterPostRepostsApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/posts/{}/reposts",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(post_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterPostRepostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterPostRepostsApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Find X Spaces
+    ///
+    /// Finds live and scheduled X Spaces. Send exactly one of ids, creator_ids or query. X does not return Spaces that have ended. Results come in one page, so has_more is always false. Needs the spaces extra permission: connect the account with extra_permissions: ["spaces"]. X bills your X developer app $0.005 per Space returned, and can also bill $0.010 for each user returned as a creator (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/spaces`
+    pub async fn list_twitter_spaces(
+        &self,
+        account_id: impl AsRef<str>,
+        ids: Option<impl AsRef<str>>,
+        creator_ids: Option<impl AsRef<str>>,
+        query: Option<impl AsRef<str>>,
+        limit: Option<i64>,
+    ) -> Result<TwitterSpaceListResponse, ApiOpError<ListTwitterSpacesApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/spaces",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = ids {
+                query_params.push(("ids".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = creator_ids {
+                query_params.push(("creator_ids".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = query {
+                query_params.push(("query".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterSpacesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterSpacesApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// List X trends
+    ///
+    /// Returns what trends on X in one place, named by its WOEID (Where On Earth ID): 1 is the whole world, 23424977 the United States. X returns at most 50 trends and one page only, so a higher limit returns 50. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/trends`
+    pub async fn list_twitter_trends(
+        &self,
+        account_id: impl AsRef<str>,
+        woeid: i64,
+        limit: Option<i64>,
+    ) -> Result<TwitterTrendListResponse, ApiOpError<ListTwitterTrendsApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/trends",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("woeid".to_string(), woeid.to_string()));
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<ListTwitterTrendsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ListTwitterTrendsApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// List webhook deliveries
     ///
     /// Returns recent delivery attempts for a webhook endpoint. Optionally filter by status (success, failed, pending) or event_type. Cursor-paginated.
@@ -22910,6 +26980,117 @@ impl HttpClient {
             )
         }
     }
+    /// Look up X users
+    ///
+    /// Returns the public profiles of up to 100 X users, named by ids or by usernames. Send one of the two. A user X does not return is listed in not_found. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/users`
+    pub async fn lookup_twitter_users(
+        &self,
+        account_id: impl AsRef<str>,
+        ids: Option<impl AsRef<str>>,
+        usernames: Option<impl AsRef<str>>,
+    ) -> Result<TwitterUserLookupResponse, ApiOpError<LookupTwitterUsersApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/users",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = ids {
+                query_params.push(("ids".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = usernames {
+                query_params.push(("usernames".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<LookupTwitterUsersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(LookupTwitterUsersApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Mark conversation as read
     ///
     /// Resets the unread count on a conversation to zero.
@@ -23088,6 +27269,107 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(ModerateYoutubeCommentApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Mute an X user
+    ///
+    /// Mutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app per request, and its pricing page does not name the price of a mute (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `POST /platforms/twitter/accounts/{account_id}/mutes`
+    pub async fn mute_twitter_user(
+        &self,
+        account_id: impl AsRef<str>,
+        request: TwitterUserIDRequest,
+    ) -> Result<SuccessResponse, ApiOpError<MuteTwitterUserApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/mutes",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<MuteTwitterUserApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(MuteTwitterUserApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -23311,6 +27593,110 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(PublishPostApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Publish an X Article
+    ///
+    /// Publishes an Article draft and returns the post X created for it. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish`
+    pub async fn publish_twitter_article(
+        &self,
+        account_id: impl AsRef<str>,
+        article_id: impl AsRef<str>,
+    ) -> Result<
+        TwitterPublishedArticleResponse,
+        ApiOpError<PublishTwitterArticleApiError>,
+    > {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/articles/{}/publish",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(article_id.as_ref()))
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<PublishTwitterArticleApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(PublishTwitterArticleApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -23716,11 +28102,212 @@ impl HttpClient {
             )
         }
     }
+    /// Remove an X bookmark
+    ///
+    /// Removes a post from the bookmarks of the X account. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `DELETE /platforms/twitter/accounts/{account_id}/bookmarks/{post_id}`
+    pub async fn remove_twitter_bookmark(
+        &self,
+        account_id: impl AsRef<str>,
+        post_id: impl AsRef<str>,
+    ) -> Result<SuccessResponse, ApiOpError<RemoveTwitterBookmarkApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/bookmarks/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(post_id.as_ref()))
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<RemoveTwitterBookmarkApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(RemoveTwitterBookmarkApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Remove a member from an X List
+    ///
+    /// Removes an X user from a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `DELETE /platforms/twitter/accounts/{account_id}/lists/{list_id}/members/{user_id}`
+    pub async fn remove_twitter_list_member(
+        &self,
+        account_id: impl AsRef<str>,
+        list_id: impl AsRef<str>,
+        user_id: impl AsRef<str>,
+    ) -> Result<SuccessResponse, ApiOpError<RemoveTwitterListMemberApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/lists/{}/members/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(list_id.as_ref()),
+            __pct_encode_path_segment(user_id.as_ref()))
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<RemoveTwitterListMemberApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(RemoveTwitterListMemberApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Reply to a comment
     ///
     /// Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
     ///
-    /// On Facebook a reply can carry one image in attachment, with or without text.
+    /// On Facebook and X a reply can carry one image in attachment, with or without text. X takes a JPEG, PNG, GIF or WebP image of at most 5 MB.
     ///
     /// `POST /inbox/comments/{post_id}`
     pub async fn reply_to_comment(
@@ -23821,7 +28408,7 @@ impl HttpClient {
     }
     /// Reply to a mention
     ///
-    /// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads and Bluesky. Consumes 1 interaction credit.
+    /// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads, Bluesky and X. Consumes 1 interaction credit.
     ///
     /// `POST /accounts/{account_id}/mentions/reply`
     pub async fn reply_to_mention(
@@ -24000,6 +28587,107 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(ReplyToReviewApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Repost an X post
+    ///
+    /// Reposts a public post from the connected X account. X allows an account 50 reposts per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `POST /platforms/twitter/accounts/{account_id}/reposts`
+    pub async fn repost_twitter_post(
+        &self,
+        account_id: impl AsRef<str>,
+        request: TwitterRepostRequest,
+    ) -> Result<SuccessResponse, ApiOpError<RepostTwitterPostApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/reposts",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<RepostTwitterPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(RepostTwitterPostApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -24798,6 +29486,474 @@ impl HttpClient {
             )
         }
     }
+    /// Search X Communities
+    ///
+    /// Returns the X Communities that match a query. To post into one, send its id as community_id. X bills your X developer app $0.005 per Community returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/search/communities`
+    pub async fn search_twitter_communities(
+        &self,
+        account_id: impl AsRef<str>,
+        query: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<
+        TwitterCommunityListResponse,
+        ApiOpError<SearchTwitterCommunitiesApiError>,
+    > {
+        let request_url = format!(
+            "{}{}", self.base_url,
+            format!("/platforms/twitter/accounts/{}/search/communities",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("query".to_string(), query.as_ref().to_string()));
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<SearchTwitterCommunitiesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(SearchTwitterCommunitiesApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Search X news
+    ///
+    /// Returns the news stories that match a query. X writes each story from posts, listed in post_ids. X returns one page only. X bills your X developer app, and its pricing page does not name the price of a news search (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/search/news`
+    pub async fn search_twitter_news(
+        &self,
+        account_id: impl AsRef<str>,
+        query: impl AsRef<str>,
+        max_age_hours: Option<i64>,
+        limit: Option<i64>,
+    ) -> Result<TwitterNewsListResponse, ApiOpError<SearchTwitterNewsApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/search/news",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("query".to_string(), query.as_ref().to_string()));
+            if let Some(v) = max_age_hours {
+                query_params.push(("max_age_hours".to_string(), v.to_string()));
+            }
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<SearchTwitterNewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(SearchTwitterNewsApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Search X posts
+    ///
+    /// Returns the public posts that match a query, each with its author. A search covers the last 7 days. With archive=true it covers every public post since March 2006, and X allows one such search per second. A faster call gets a 429 with a Retry-After header. Set start_time to reach older posts in the archive. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/search/posts`
+    pub async fn search_twitter_posts(
+        &self,
+        account_id: impl AsRef<str>,
+        query: impl AsRef<str>,
+        archive: Option<bool>,
+        start_time: Option<impl AsRef<str>>,
+        end_time: Option<impl AsRef<str>>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterPostListResponse, ApiOpError<SearchTwitterPostsApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/search/posts",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("query".to_string(), query.as_ref().to_string()));
+            if let Some(v) = archive {
+                query_params.push(("archive".to_string(), v.to_string()));
+            }
+            if let Some(v) = start_time {
+                query_params.push(("start_time".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = end_time {
+                query_params.push(("end_time".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<SearchTwitterPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(SearchTwitterPostsApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Search X users
+    ///
+    /// Returns the X users whose name or username matches a query. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `GET /platforms/twitter/accounts/{account_id}/search/users`
+    pub async fn search_twitter_users(
+        &self,
+        account_id: impl AsRef<str>,
+        query: impl AsRef<str>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<TwitterUserListResponse, ApiOpError<SearchTwitterUsersApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/search/users",
+            __pct_encode_path_segment(account_id.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("query".to_string(), query.as_ref().to_string()));
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<SearchTwitterUsersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(SearchTwitterUsersApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Select the account or Pages to connect from a pending connection
     ///
     /// Promotes a pending connection into a connected account. For Google, LinkedIn and WhatsApp, pass platform_account_id to choose exactly one candidate. For Facebook, pass page_ids with the subset of candidate Pages to assign to the brand. First selection wins; the pending connection is then consumed.
@@ -25004,6 +30160,10 @@ impl HttpClient {
     ///
     /// Sends an outgoing DM via the connected platform account and records it in the conversation.
     ///
+    /// On X, a message carries text, or one image, GIF or video with an optional caption. To write in a group chat, use its conversation ID.
+    ///
+    /// X encrypts one-to-one chats between accounts that have both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI.ai, and sending to one fails with platform.twitter.chat_encrypted. Other X DMs keep working.
+    ///
     /// `POST /inbox/conversations/{conversation_id}/messages`
     pub async fn send_message(
         &self,
@@ -25103,7 +30263,9 @@ impl HttpClient {
     }
     /// Send a private reply to a commenter
     ///
-    /// Sends a direct message to the author of a comment. Only supported on Instagram and Facebook. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+    /// Sends a direct message to the author of a comment. Supported on Instagram, Facebook and X. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+    ///
+    /// On X the message is text only, with no buttons or attachment. X bills your developer app $0.005 for reading the comment, on top of the direct message. If the person does not accept messages from the account, the call returns HTTP 403 and the error code says why, for example platform.twitter.dm_recipient_not_accepting.
     ///
     /// `POST /inbox/comments/{post_id}/{comment_id}/private-reply`
     pub async fn send_private_reply(
@@ -26079,6 +31241,105 @@ impl HttpClient {
             )
         }
     }
+    /// Undo an X repost
+    ///
+    /// Removes the connected X account's repost of a post. X allows an account 50 of these per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of undoing a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `DELETE /platforms/twitter/accounts/{account_id}/reposts/{post_id}`
+    pub async fn undo_twitter_repost(
+        &self,
+        account_id: impl AsRef<str>,
+        post_id: impl AsRef<str>,
+    ) -> Result<SuccessResponse, ApiOpError<UndoTwitterRepostApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/reposts/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(post_id.as_ref()))
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<UndoTwitterRepostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(UndoTwitterRepostApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Unhide a comment
     ///
     /// Restores a previously hidden comment so it is publicly visible again. Supported on the same platforms as hiding: Instagram, Facebook, Threads, X, YouTube, Bluesky, and TikTok. On Threads, an account connected before 2026-10-17 gets an authorization error until it is reconnected.
@@ -26274,6 +31535,105 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(UnlikeCommentApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Unmute an X user
+    ///
+    /// Unmutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `DELETE /platforms/twitter/accounts/{account_id}/mutes/{user_id}`
+    pub async fn unmute_twitter_user(
+        &self,
+        account_id: impl AsRef<str>,
+        user_id: impl AsRef<str>,
+    ) -> Result<SuccessResponse, ApiOpError<UnmuteTwitterUserApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/mutes/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(user_id.as_ref()))
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<UnmuteTwitterUserApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(UnmuteTwitterUserApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -26592,8 +31952,11 @@ impl HttpClient {
     }
     /// Update an account's permissions or settings
     ///
-    /// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+    /// Replaces the permissions of a connected account, sets its post_series_enabled or realtime_events_enabled switch, or several of these at once. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
     /// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
+    /// realtime_events_enabled applies to X accounts only and is off by default. When on, replies to the account reach your webhooks as comment.received, mentions and quotes as mention.received, reposts as repost.received, and direct messages as dm.received and dm.sent. X bills your own X app for them: $0.005 per reply, mention, quote or repost, and $0.010 per direct message received. You get the events the account's permissions cover: comments.read for replies, mentions, quotes and reposts, messages.read for direct messages.
+    /// To turn it on, first save the Bearer Token of your X app in your X credentials, otherwise you get byok.bearer_token_missing. X allows 1,500 event subscriptions per X app, and each account uses up to 6. Above that you get platform.twitter.subscription_limit. Setting it true on another platform returns validation.realtime_events_unsupported.
+    /// repost.received carries ids only: the repost and the post that was reposted (platform_post_id). To see who reposted a post, call GET /v1/platforms/twitter/accounts/{id}/posts/{post_id}/reposted-by.
     ///
     /// `PATCH /accounts/{account_id}`
     pub async fn update_account_permissions(
@@ -28239,6 +33602,9 @@ impl HttpClient {
     /// Posts in `draft`, `scheduled`, or `failed` status accept every field. Updating a failed post does not republish it: call `POST /posts/{post_id}/retry` afterwards.
     /// A `published` or `partial` post accepts `text`, plus `platform_data.google.callToAction` when it is live on Google Business Profile. Any other field returns `400 validation.field_not_editable`.
     /// The new text is applied in place on Google Business Profile and on Facebook Page text, photo and album posts, keeping their likes and comments. Instagram does not allow editing a caption after publishing, and Facebook videos, Reels and stories cannot be edited either: those targets keep their published text, and their accounts are listed in `not_updated_account_ids`. A post live only on such targets returns `409 post.state_invalid`.
+    /// On X, an edit creates a new version of the post with its own ID. `platform_post_id` and `permalink` change, the SocialAPI.ai post ID stays the same, and the earlier X IDs still find the post. X allows 5 edits in the 30 minutes after publishing, and only on accounts with a paid X subscription. A post with a poll, a post in a Community and a reply to someone else's post cannot be edited. X bills each edit to your X app as a new post.
+    /// X also bills one profile read ($0.010) when the account is not yet known to have a paid X subscription. A post live only on X, on an account without one, returns `403 platform.twitter.subscription_required`.
+    /// The media of an X post is attached again to the new version, so the files must still be available. `platform.twitter.edit_not_sent` means this took too long and the post is unchanged: send the edit again. After `platform.twitter.edit_unconfirmed`, check the post on X first, because the edit may be live.
     /// When only some live targets accept the edit, the response is the error from the first one that refused, and `error.meta` lists `updated_account_ids` and `not_updated_account_ids`. Send the same request again to finish the edit.
     /// `queue_id` moves the post to another Queue, and `queue_id: null` takes it out of its Queue and keeps its time.
     /// Omit `targets` to keep the current ones. Sending `targets` replaces them all.
@@ -28522,6 +33888,109 @@ impl HttpClient {
                     match serde_json::from_str::<ErrorResponse>(&body_text) {
                         Ok(v) => {
                             typed = Some(UpdateSavedReplyApiError::Default(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
+    /// Update an X List
+    ///
+    /// Changes the name, description or visibility of an X List the account owns. Send at least one field. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+    ///
+    /// `PATCH /platforms/twitter/accounts/{account_id}/lists/{list_id}`
+    pub async fn update_twitter_list(
+        &self,
+        account_id: impl AsRef<str>,
+        list_id: impl AsRef<str>,
+        request: UpdateTwitterListRequest,
+    ) -> Result<SuccessResponse, ApiOpError<UpdateTwitterListApiError>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/platforms/twitter/accounts/{}/lists/{}",
+            __pct_encode_path_segment(account_id.as_ref()),
+            __pct_encode_path_segment(list_id.as_ref()))
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<UpdateTwitterListApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<ErrorResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(UpdateTwitterListApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -29666,6 +35135,18 @@ impl HttpClient {
             request: AdAudienceMembersRequest::new(members),
         }
     }
+    #[doc = concat!("Start an additive builder for `", "addTwitterBookmark", "`.")]
+    pub fn add_twitter_bookmark_builder(
+        &self,
+        account_id: impl Into<String>,
+        post_id: String,
+    ) -> AddTwitterBookmarkBuilder<'_> {
+        AddTwitterBookmarkBuilder {
+            client: self,
+            account_id: account_id.into(),
+            request: AddTwitterBookmarkRequest::new(post_id),
+        }
+    }
     #[doc = concat!("Start an additive builder for `", "assignGoogleLocation", "`.")]
     pub fn assign_google_location_builder(
         &self,
@@ -29699,6 +35180,23 @@ impl HttpClient {
         ConnectAccountBuilder {
             client: self,
             request: ConnectRequest::new(platform),
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "countTwitterPosts", "`.")]
+    pub fn count_twitter_posts_builder(
+        &self,
+        account_id: impl Into<String>,
+        query: impl Into<String>,
+    ) -> CountTwitterPostsBuilder<'_> {
+        CountTwitterPostsBuilder {
+            client: self,
+            account_id: account_id.into(),
+            query: query.into(),
+            archive: None,
+            start_time: None,
+            end_time: None,
+            granularity: None,
+            cursor: None,
         }
     }
     #[doc = concat!("Start an additive builder for `", "createAd", "`.")]
@@ -29867,6 +35365,31 @@ impl HttpClient {
         CreateQueueBuilder {
             client: self,
             request: CreateQueueParams::new(brand_id, name, slots, timezone),
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "createTwitterArticle", "`.")]
+    pub fn create_twitter_article_builder(
+        &self,
+        account_id: impl Into<String>,
+        content_state: TwitterArticleContent,
+        title: String,
+    ) -> CreateTwitterArticleBuilder<'_> {
+        CreateTwitterArticleBuilder {
+            client: self,
+            account_id: account_id.into(),
+            request: TwitterArticleDraft::new(content_state, title),
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "createTwitterList", "`.")]
+    pub fn create_twitter_list_builder(
+        &self,
+        account_id: impl Into<String>,
+        name: String,
+    ) -> CreateTwitterListBuilder<'_> {
+        CreateTwitterListBuilder {
+            client: self,
+            account_id: account_id.into(),
+            request: CreateTwitterListRequest::new(name),
         }
     }
     #[doc = concat!("Start an additive builder for `", "getAccountAnalytics", "`.")]
@@ -30042,6 +35565,17 @@ impl HttpClient {
             metrics: None,
             metric: None,
             dimension: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "getPostMetrics", "`.")]
+    pub fn get_post_metrics_builder(
+        &self,
+        post_id: impl Into<String>,
+    ) -> GetPostMetricsBuilder<'_> {
+        GetPostMetricsBuilder {
+            client: self,
+            post_id: post_id.into(),
+            private_metrics: None,
         }
     }
     #[doc = concat!("Start an additive builder for `", "getThreadsInsights", "`.")]
@@ -30379,6 +35913,7 @@ impl HttpClient {
             client: self,
             account_id: account_id.into(),
             since: None,
+            since_id: None,
             limit: None,
             cursor: None,
         }
@@ -30464,6 +35999,221 @@ impl HttpClient {
             date_range: None,
         }
     }
+    #[doc = concat!(
+        "Start an additive builder for `", "listTwitterBookmarkFolderPosts", "`."
+    )]
+    pub fn list_twitter_bookmark_folder_posts_builder(
+        &self,
+        account_id: impl Into<String>,
+        folder_id: impl Into<String>,
+    ) -> ListTwitterBookmarkFolderPostsBuilder<'_> {
+        ListTwitterBookmarkFolderPostsBuilder {
+            client: self,
+            account_id: account_id.into(),
+            folder_id: folder_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!(
+        "Start an additive builder for `", "listTwitterBookmarkFolders", "`."
+    )]
+    pub fn list_twitter_bookmark_folders_builder(
+        &self,
+        account_id: impl Into<String>,
+    ) -> ListTwitterBookmarkFoldersBuilder<'_> {
+        ListTwitterBookmarkFoldersBuilder {
+            client: self,
+            account_id: account_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterBookmarks", "`.")]
+    pub fn list_twitter_bookmarks_builder(
+        &self,
+        account_id: impl Into<String>,
+    ) -> ListTwitterBookmarksBuilder<'_> {
+        ListTwitterBookmarksBuilder {
+            client: self,
+            account_id: account_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterFollowers", "`.")]
+    pub fn list_twitter_followers_builder(
+        &self,
+        account_id: impl Into<String>,
+    ) -> ListTwitterFollowersBuilder<'_> {
+        ListTwitterFollowersBuilder {
+            client: self,
+            account_id: account_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterFollowing", "`.")]
+    pub fn list_twitter_following_builder(
+        &self,
+        account_id: impl Into<String>,
+    ) -> ListTwitterFollowingBuilder<'_> {
+        ListTwitterFollowingBuilder {
+            client: self,
+            account_id: account_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterLikedPosts", "`.")]
+    pub fn list_twitter_liked_posts_builder(
+        &self,
+        account_id: impl Into<String>,
+    ) -> ListTwitterLikedPostsBuilder<'_> {
+        ListTwitterLikedPostsBuilder {
+            client: self,
+            account_id: account_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterLikingUsers", "`.")]
+    pub fn list_twitter_liking_users_builder(
+        &self,
+        account_id: impl Into<String>,
+        post_id: impl Into<String>,
+    ) -> ListTwitterLikingUsersBuilder<'_> {
+        ListTwitterLikingUsersBuilder {
+            client: self,
+            account_id: account_id.into(),
+            post_id: post_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterListMembers", "`.")]
+    pub fn list_twitter_list_members_builder(
+        &self,
+        account_id: impl Into<String>,
+        list_id: impl Into<String>,
+    ) -> ListTwitterListMembersBuilder<'_> {
+        ListTwitterListMembersBuilder {
+            client: self,
+            account_id: account_id.into(),
+            list_id: list_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterListPosts", "`.")]
+    pub fn list_twitter_list_posts_builder(
+        &self,
+        account_id: impl Into<String>,
+        list_id: impl Into<String>,
+    ) -> ListTwitterListPostsBuilder<'_> {
+        ListTwitterListPostsBuilder {
+            client: self,
+            account_id: account_id.into(),
+            list_id: list_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterLists", "`.")]
+    pub fn list_twitter_lists_builder(
+        &self,
+        account_id: impl Into<String>,
+    ) -> ListTwitterListsBuilder<'_> {
+        ListTwitterListsBuilder {
+            client: self,
+            account_id: account_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterMutes", "`.")]
+    pub fn list_twitter_mutes_builder(
+        &self,
+        account_id: impl Into<String>,
+    ) -> ListTwitterMutesBuilder<'_> {
+        ListTwitterMutesBuilder {
+            client: self,
+            account_id: account_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterPostQuotes", "`.")]
+    pub fn list_twitter_post_quotes_builder(
+        &self,
+        account_id: impl Into<String>,
+        post_id: impl Into<String>,
+    ) -> ListTwitterPostQuotesBuilder<'_> {
+        ListTwitterPostQuotesBuilder {
+            client: self,
+            account_id: account_id.into(),
+            post_id: post_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!(
+        "Start an additive builder for `", "listTwitterPostRepostedBy", "`."
+    )]
+    pub fn list_twitter_post_reposted_by_builder(
+        &self,
+        account_id: impl Into<String>,
+        post_id: impl Into<String>,
+    ) -> ListTwitterPostRepostedByBuilder<'_> {
+        ListTwitterPostRepostedByBuilder {
+            client: self,
+            account_id: account_id.into(),
+            post_id: post_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterPostReposts", "`.")]
+    pub fn list_twitter_post_reposts_builder(
+        &self,
+        account_id: impl Into<String>,
+        post_id: impl Into<String>,
+    ) -> ListTwitterPostRepostsBuilder<'_> {
+        ListTwitterPostRepostsBuilder {
+            client: self,
+            account_id: account_id.into(),
+            post_id: post_id.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterSpaces", "`.")]
+    pub fn list_twitter_spaces_builder(
+        &self,
+        account_id: impl Into<String>,
+    ) -> ListTwitterSpacesBuilder<'_> {
+        ListTwitterSpacesBuilder {
+            client: self,
+            account_id: account_id.into(),
+            ids: None,
+            creator_ids: None,
+            query: None,
+            limit: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "listTwitterTrends", "`.")]
+    pub fn list_twitter_trends_builder(
+        &self,
+        account_id: impl Into<String>,
+        woeid: i64,
+    ) -> ListTwitterTrendsBuilder<'_> {
+        ListTwitterTrendsBuilder {
+            client: self,
+            account_id: account_id.into(),
+            woeid: woeid,
+            limit: None,
+        }
+    }
     #[doc = concat!("Start an additive builder for `", "listWebhookDeliveries", "`.")]
     pub fn list_webhook_deliveries_builder(
         &self,
@@ -30488,6 +36238,18 @@ impl HttpClient {
             account_id: account_id.into(),
             limit: None,
             cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "lookupTwitterUsers", "`.")]
+    pub fn lookup_twitter_users_builder(
+        &self,
+        account_id: impl Into<String>,
+    ) -> LookupTwitterUsersBuilder<'_> {
+        LookupTwitterUsersBuilder {
+            client: self,
+            account_id: account_id.into(),
+            ids: None,
+            usernames: None,
         }
     }
     #[doc = concat!("Start an additive builder for `", "moderateYoutubeComment", "`.")]
@@ -30576,6 +36338,65 @@ impl HttpClient {
             r#type: r#type,
             q: None,
             limit: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "searchTwitterCommunities", "`.")]
+    pub fn search_twitter_communities_builder(
+        &self,
+        account_id: impl Into<String>,
+        query: impl Into<String>,
+    ) -> SearchTwitterCommunitiesBuilder<'_> {
+        SearchTwitterCommunitiesBuilder {
+            client: self,
+            account_id: account_id.into(),
+            query: query.into(),
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "searchTwitterNews", "`.")]
+    pub fn search_twitter_news_builder(
+        &self,
+        account_id: impl Into<String>,
+        query: impl Into<String>,
+    ) -> SearchTwitterNewsBuilder<'_> {
+        SearchTwitterNewsBuilder {
+            client: self,
+            account_id: account_id.into(),
+            query: query.into(),
+            max_age_hours: None,
+            limit: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "searchTwitterPosts", "`.")]
+    pub fn search_twitter_posts_builder(
+        &self,
+        account_id: impl Into<String>,
+        query: impl Into<String>,
+    ) -> SearchTwitterPostsBuilder<'_> {
+        SearchTwitterPostsBuilder {
+            client: self,
+            account_id: account_id.into(),
+            query: query.into(),
+            archive: None,
+            start_time: None,
+            end_time: None,
+            limit: None,
+            cursor: None,
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "searchTwitterUsers", "`.")]
+    pub fn search_twitter_users_builder(
+        &self,
+        account_id: impl Into<String>,
+        query: impl Into<String>,
+    ) -> SearchTwitterUsersBuilder<'_> {
+        SearchTwitterUsersBuilder {
+            client: self,
+            account_id: account_id.into(),
+            query: query.into(),
+            limit: None,
+            cursor: None,
         }
     }
     #[doc = concat!("Start an additive builder for `", "selectPendingConnection", "`.")]
@@ -30863,6 +36684,19 @@ impl HttpClient {
         UpdateSavedReplyBuilder {
             client: self,
             saved_reply_id: saved_reply_id.into(),
+            request: Default::default(),
+        }
+    }
+    #[doc = concat!("Start an additive builder for `", "updateTwitterList", "`.")]
+    pub fn update_twitter_list_builder(
+        &self,
+        account_id: impl Into<String>,
+        list_id: impl Into<String>,
+    ) -> UpdateTwitterListBuilder<'_> {
+        UpdateTwitterListBuilder {
+            client: self,
+            account_id: account_id.into(),
+            list_id: list_id.into(),
             request: Default::default(),
         }
     }

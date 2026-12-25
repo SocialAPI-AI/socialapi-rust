@@ -1391,7 +1391,7 @@ pub struct UpdatePostResponse {
     ///Deprecated: use media.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub media_ids: Option<Vec<String>>,
-    ///Accounts whose live post kept its published text because the platform does not allow editing it, for example Instagram captions or Facebook Reels. Absent when every live target was edited.
+    ///Accounts whose live post kept its published text because the platform does not allow editing it, for example Instagram captions, Facebook Reels, or an X post published more than 30 minutes ago. Absent when every live target was edited.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub not_updated_account_ids: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1401,6 +1401,9 @@ pub struct UpdatePostResponse {
     pub retry_count: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scheduled_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///The posts that follow this one in its thread, in order. Absent when the post has no thread. Send the list back in segments to keep the thread as it is.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub segments: Option<Vec<SegmentResponse>>,
     pub status: PostStatus,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub targets: Option<Vec<PostTargetResponse>>,
@@ -1439,6 +1442,7 @@ impl UpdatePostResponse {
             not_updated_account_ids: None,
             published_at: None,
             scheduled_at: None,
+            segments: None,
             targets: None,
             title: None,
             visibility: None,
@@ -1485,7 +1489,7 @@ Deprecated: use Media with source_type "media_id". Ignored when media is set.*/
     ///Targets replaces or updates per-platform target configuration.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub targets: Option<Vec<TargetRequest>>,
-    ///Text replaces the post body. Only for draft/scheduled/failed posts.
+    ///Text replaces the post body. On a published post it changes the live text where the platform allows it: Google Business Profile, Facebook Page posts and X.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
     ///Title replaces the post title.
@@ -1666,6 +1670,749 @@ pub struct UpdateAutomationParams {
     pub status: Option<AutomationStatus>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub steps: Option<Vec<Step>>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterUserLookupResponse {
+    pub data: Vec<Author>,
+    ///The IDs or usernames X returned no user for.
+    pub not_found: Vec<String>,
+}
+impl TwitterUserLookupResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<Author>, not_found: Vec<String>) -> Self {
+        Self { data, not_found }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterUserListResponse {
+    pub data: Vec<Author>,
+    pub pagination: PaginationInfo,
+}
+impl TwitterUserListResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<Author>, pagination: PaginationInfo) -> Self {
+        Self { data, pagination }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterTrendListResponse {
+    pub data: Vec<TwitterTrend>,
+    pub pagination: PaginationInfo,
+}
+impl TwitterTrendListResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<TwitterTrend>, pagination: PaginationInfo) -> Self {
+        Self { data, pagination }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterTrend {
+    pub name: String,
+    ///Posts in the last 24 hours. X gives it from 1,000 posts.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub post_count: Option<i64>,
+}
+impl TwitterTrend {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(name: String) -> Self {
+        Self { name, post_count: None }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterSpaceListResponse {
+    pub data: Vec<TwitterSpace>,
+    pub pagination: PaginationInfo,
+}
+impl TwitterSpaceListResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<TwitterSpace>, pagination: PaginationInfo) -> Self {
+        Self { data, pagination }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterSpace {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///The X user who created the Space. When X does not send the creator's profile, only id is set.
+    pub creator: Author,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ended_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub id: String,
+    pub is_ticketed: bool,
+    ///Language code of the Space. Absent when X sends none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lang: Option<String>,
+    pub participant_count: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scheduled_start: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub started_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///live or scheduled.
+    pub state: String,
+    pub subscriber_count: i64,
+    pub title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<chrono::DateTime<chrono::Utc>>,
+}
+impl TwitterSpace {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        creator: Author,
+        id: String,
+        is_ticketed: bool,
+        participant_count: i64,
+        state: String,
+        subscriber_count: i64,
+        title: String,
+    ) -> Self {
+        Self {
+            creator,
+            id,
+            is_ticketed,
+            participant_count,
+            state,
+            subscriber_count,
+            title,
+            created_at: None,
+            ended_at: None,
+            lang: None,
+            scheduled_start: None,
+            started_at: None,
+            updated_at: None,
+        }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterPublishedArticleResponse {
+    pub data: TwitterPublishedArticle,
+}
+impl TwitterPublishedArticleResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: TwitterPublishedArticle) -> Self {
+        Self { data }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterPublishedArticle {
+    pub permalink: String,
+    pub post_id: String,
+}
+impl TwitterPublishedArticle {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(permalink: String, post_id: String) -> Self {
+        Self { permalink, post_id }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterPostResponse {
+    pub data: PostWithAuthor,
+}
+impl TwitterPostResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: PostWithAuthor) -> Self {
+        Self { data }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterPostListResponse {
+    pub data: Vec<PostWithAuthor>,
+    pub pagination: PaginationInfo,
+}
+impl TwitterPostListResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<PostWithAuthor>, pagination: PaginationInfo) -> Self {
+        Self { data, pagination }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterPostIDListResponse {
+    pub data: Vec<TwitterPostID>,
+    pub pagination: PaginationInfo,
+}
+impl TwitterPostIDListResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<TwitterPostID>, pagination: PaginationInfo) -> Self {
+        Self { data, pagination }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterPostID {
+    pub id: String,
+}
+impl TwitterPostID {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(id: String) -> Self {
+        Self { id }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterPostCountsResponse {
+    ///One entry per minute, hour or day.
+    pub data: Vec<TwitterPostCount>,
+    ///Send it as cursor for the next page. Missing on the last page.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next_cursor: Option<String>,
+    ///The posts counted on this page.
+    pub total_post_count: i64,
+}
+impl TwitterPostCountsResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<TwitterPostCount>, total_post_count: i64) -> Self {
+        Self {
+            data,
+            total_post_count,
+            next_cursor: None,
+        }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterPostCount {
+    pub end: chrono::DateTime<chrono::Utc>,
+    pub post_count: i64,
+    pub start: chrono::DateTime<chrono::Utc>,
+}
+impl TwitterPostCount {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        end: chrono::DateTime<chrono::Utc>,
+        post_count: i64,
+        start: chrono::DateTime<chrono::Utc>,
+    ) -> Self {
+        Self { end, post_count, start }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterNewsListResponse {
+    pub data: Vec<TwitterNewsStory>,
+    pub pagination: PaginationInfo,
+}
+impl TwitterNewsListResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<TwitterNewsStory>, pagination: PaginationInfo) -> Self {
+        Self { data, pagination }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterNewsStory {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
+    ///X's notice about how the story was written. Show it with the story.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disclaimer: Option<String>,
+    ///One sentence that introduces the story.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hook: Option<String>,
+    pub id: String,
+    ///The posts the story is about.
+    pub post_ids: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub summary: Option<String>,
+    pub title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<chrono::DateTime<chrono::Utc>>,
+}
+impl TwitterNewsStory {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(id: String, post_ids: Vec<String>, title: String) -> Self {
+        Self {
+            id,
+            post_ids,
+            title,
+            category: None,
+            disclaimer: None,
+            hook: None,
+            summary: None,
+            updated_at: None,
+        }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterListsResponse {
+    pub data: Vec<TwitterList>,
+    pub pagination: PaginationInfo,
+}
+impl TwitterListsResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<TwitterList>, pagination: PaginationInfo) -> Self {
+        Self { data, pagination }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterList {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub description: String,
+    pub follower_count: i64,
+    pub id: String,
+    pub member_count: i64,
+    pub name: String,
+    ///The X user who owns the List. When X does not send the owner's profile, only id is set.
+    pub owner: Author,
+    ///True when only the owner can see the List.
+    pub private: bool,
+}
+impl TwitterList {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        description: String,
+        follower_count: i64,
+        id: String,
+        member_count: i64,
+        name: String,
+        owner: Author,
+        private: bool,
+    ) -> Self {
+        Self {
+            description,
+            follower_count,
+            id,
+            member_count,
+            name,
+            owner,
+            private,
+            created_at: None,
+        }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterCommunityResponse {
+    pub data: TwitterCommunity,
+}
+impl TwitterCommunityResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: TwitterCommunity) -> Self {
+        Self { data }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterCommunityListResponse {
+    pub data: Vec<TwitterCommunity>,
+    pub pagination: PaginationInfo,
+}
+impl TwitterCommunityListResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<TwitterCommunity>, pagination: PaginationInfo) -> Self {
+        Self { data, pagination }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterCommunity {
+    ///Who can read the Community, in X's words.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub access: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    pub id: String,
+    ///Who can join it, in X's words.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub join_policy: Option<String>,
+    pub member_count: i64,
+    pub name: String,
+}
+impl TwitterCommunity {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(id: String, member_count: i64, name: String) -> Self {
+        Self {
+            id,
+            member_count,
+            name,
+            access: None,
+            created_at: None,
+            description: None,
+            join_policy: None,
+        }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterBookmarkFolderListResponse {
+    pub data: Vec<TwitterBookmarkFolder>,
+    pub pagination: PaginationInfo,
+}
+impl TwitterBookmarkFolderListResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: Vec<TwitterBookmarkFolder>, pagination: PaginationInfo) -> Self {
+        Self { data, pagination }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterBookmarkFolder {
+    pub id: String,
+    pub name: String,
+}
+impl TwitterBookmarkFolder {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(id: String, name: String) -> Self {
+        Self { id, name }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterArticleResponse {
+    pub data: TwitterArticle,
+}
+impl TwitterArticleResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(data: TwitterArticle) -> Self {
+        Self { data }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterArticle {
+    ///Send it to the publish endpoint.
+    pub id: String,
+    pub title: String,
+}
+impl TwitterArticle {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(id: String, title: String) -> Self {
+        Self { id, title }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterArticleDraft {
+    ///The body of the Article.
+    pub content_state: TwitterArticleContent,
+    ///The cover image, already uploaded to X.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cover_media: Option<TwitterArticleCover>,
+    ///The title of the Article.
+    pub title: String,
+}
+impl TwitterArticleDraft {
+    /// Construct this request with every required wire field.
+    pub fn new(content_state: TwitterArticleContent, title: String) -> Self {
+        Self {
+            content_state,
+            title,
+            cover_media: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(
+        content_state: TwitterArticleContent,
+        title: String,
+    ) -> TwitterArticleDraftBuilder {
+        TwitterArticleDraftBuilder::new(content_state, title)
+    }
+}
+///Dependency-free builder for [`TwitterArticleDraft`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct TwitterArticleDraftBuilder {
+    value: TwitterArticleDraft,
+}
+impl TwitterArticleDraftBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(content_state: TwitterArticleContent, title: String) -> Self {
+        Self {
+            value: TwitterArticleDraft::new(content_state, title),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cover_media", "` request field.")]
+    pub fn cover_media(mut self, cover_media: TwitterArticleCover) -> Self {
+        self.value.cover_media = Some(cover_media);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> TwitterArticleDraft {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterArticleCover {
+    ///The category the image was uploaded with.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub media_category: Option<String>,
+    ///The ID of the image at X.
+    pub media_id: String,
+}
+impl TwitterArticleCover {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(media_id: String) -> Self {
+        Self {
+            media_id,
+            media_category: None,
+        }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterArticleContent {
+    ///The paragraphs, headings, lists and quotes, in order. At least one.
+    pub blocks: Vec<TwitterArticleBlock>,
+    ///What the text refers to: links, embedded posts, images, dividers, code. A block points at one with entity_ranges. Omit it for plain text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entities: Option<Vec<TwitterArticleEntity>>,
+}
+impl TwitterArticleContent {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(blocks: Vec<TwitterArticleBlock>) -> Self {
+        Self { blocks, entities: None }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterArticleEntity {
+    ///The key the blocks refer to.
+    pub key: serde_json::Value,
+    ///The entity, as X documents it: https://docs.x.com/x-api/articles/introduction
+    pub value: TwitterArticleEntityValue,
+}
+impl TwitterArticleEntity {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(key: serde_json::Value, value: TwitterArticleEntityValue) -> Self {
+        Self { key, value }
+    }
+}
+///The entity, as X documents it: https://docs.x.com/x-api/articles/introduction
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct TwitterArticleEntityValue {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterArticleBlock {
+    ///Extra block data, as X documents it: https://docs.x.com/x-api/articles/introduction
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data: Option<TwitterArticleBlockData>,
+    ///The parts of the text that refer to an entry of entities.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entity_ranges: Option<Vec<TwitterArticleEntityRange>>,
+    ///The parts of the text shown in bold, italic or strikethrough.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inline_style_ranges: Option<Vec<TwitterArticleStyleRange>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
+    ///The text of the block.
+    pub text: String,
+    ///atomic is a block that holds an entity, such as an image or a divider, instead of text.
+    pub r#type: TwitterArticleBlockType,
+}
+impl TwitterArticleBlock {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(text: String, r#type: TwitterArticleBlockType) -> Self {
+        Self {
+            text,
+            r#type,
+            data: None,
+            entity_ranges: None,
+            inline_style_ranges: None,
+            key: None,
+        }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterArticleStyleRange {
+    pub length: i64,
+    ///Where the part starts, counted from 0.
+    pub offset: i64,
+    pub style: TwitterArticleStyle,
+}
+impl TwitterArticleStyleRange {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(length: i64, offset: i64, style: TwitterArticleStyle) -> Self {
+        Self { length, offset, style }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TwitterArticleStyle {
+    Bold,
+    Italic,
+    Strikethrough,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for TwitterArticleStyle {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "bold" => Ok(TwitterArticleStyle::Bold),
+            "italic" => Ok(TwitterArticleStyle::Italic),
+            "strikethrough" => Ok(TwitterArticleStyle::Strikethrough),
+            _ => Ok(TwitterArticleStyle::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for TwitterArticleStyle {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl TwitterArticleStyle {
+    pub fn as_str(&self) -> &str {
+        match self {
+            TwitterArticleStyle::Bold => "bold",
+            TwitterArticleStyle::Italic => "italic",
+            TwitterArticleStyle::Strikethrough => "strikethrough",
+            TwitterArticleStyle::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for TwitterArticleStyle {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for TwitterArticleStyle {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterArticleEntityRange {
+    ///The key of the entry in entities.
+    pub key: serde_json::Value,
+    pub length: i64,
+    ///Where the part starts, counted from 0.
+    pub offset: i64,
+}
+impl TwitterArticleEntityRange {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(key: serde_json::Value, length: i64, offset: i64) -> Self {
+        Self { key, length, offset }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TwitterArticleBlockType {
+    Unstyled,
+    HeaderOne,
+    HeaderTwo,
+    UnorderedListItem,
+    OrderedListItem,
+    Blockquote,
+    Atomic,
+    /// Custom or unknown model identifier
+    Custom(String),
+}
+impl<'de> serde::Deserialize<'de> for TwitterArticleBlockType {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "unstyled" => Ok(TwitterArticleBlockType::Unstyled),
+            "header-one" => Ok(TwitterArticleBlockType::HeaderOne),
+            "header-two" => Ok(TwitterArticleBlockType::HeaderTwo),
+            "unordered-list-item" => Ok(TwitterArticleBlockType::UnorderedListItem),
+            "ordered-list-item" => Ok(TwitterArticleBlockType::OrderedListItem),
+            "blockquote" => Ok(TwitterArticleBlockType::Blockquote),
+            "atomic" => Ok(TwitterArticleBlockType::Atomic),
+            _ => Ok(TwitterArticleBlockType::Custom(value)),
+        }
+    }
+}
+impl serde::Serialize for TwitterArticleBlockType {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl TwitterArticleBlockType {
+    pub fn as_str(&self) -> &str {
+        match self {
+            TwitterArticleBlockType::Unstyled => "unstyled",
+            TwitterArticleBlockType::HeaderOne => "header-one",
+            TwitterArticleBlockType::HeaderTwo => "header-two",
+            TwitterArticleBlockType::UnorderedListItem => "unordered-list-item",
+            TwitterArticleBlockType::OrderedListItem => "ordered-list-item",
+            TwitterArticleBlockType::Blockquote => "blockquote",
+            TwitterArticleBlockType::Atomic => "atomic",
+            TwitterArticleBlockType::Custom(s) => s.as_str(),
+        }
+    }
+}
+impl ::std::fmt::Display for TwitterArticleBlockType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for TwitterArticleBlockType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Extra block data, as X documents it: https://docs.x.com/x-api/articles/introduction
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct TwitterArticleBlockData {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -2700,6 +3447,92 @@ impl PostsListResponse {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
+pub struct PostWithAuthor {
+    ///[always]
+    pub account_id: String,
+    ///Who wrote the post. When X does not send the author's profile, only id is set.
+    pub author: Author,
+    ///[always] Post text body; may be empty for media-only posts
+    pub caption: String,
+    ///[platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
+    pub comments_count: i64,
+    ///[always] Platform-native post/video/media ID
+    pub id: String,
+    ///[platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
+    pub like_count: i64,
+    ///[platform: instagram, facebook, threads, tiktok, youtube, twitter] Empty on linkedin and google
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub media_type: Option<String>,
+    ///[platform: instagram, tiktok, youtube, twitter] Cover image or media URL; empty on facebook, threads, linkedin, google
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub media_url: Option<String>,
+    ///[optional] Platform-specific keys; facebook sets "page_id" and "page_name"
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<PostWithAuthorMetadata>,
+    ///[platform: instagram, facebook, threads, tiktok, youtube, google, linkedin, twitter]
+    pub permalink: String,
+    ///[always]
+    pub platform: Platform,
+    ///[platform: instagram, facebook] Every image and video on the post, carousel slides or album photos in order
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub platform_media: Option<Vec<PlatformMediaItem>>,
+    ///[platform: instagram, facebook] Settings the platform reports for the post
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub settings: Option<PostSettings>,
+    ///[platform: facebook, linkedin, twitter] Zero on other platforms. On X this counts the reposts
+    pub shares_count: i64,
+    ///[always]
+    pub timestamp: chrono::DateTime<chrono::Utc>,
+    ///[platform: youtube, tiktok, twitter] Zero on other platforms. On X this is the post's impressions
+    pub view_count: i64,
+}
+impl PostWithAuthor {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        account_id: String,
+        author: Author,
+        caption: String,
+        comments_count: i64,
+        id: String,
+        like_count: i64,
+        permalink: String,
+        platform: Platform,
+        shares_count: i64,
+        timestamp: chrono::DateTime<chrono::Utc>,
+        view_count: i64,
+    ) -> Self {
+        Self {
+            account_id,
+            author,
+            caption,
+            comments_count,
+            id,
+            like_count,
+            permalink,
+            platform,
+            shares_count,
+            timestamp,
+            view_count,
+            media_type: None,
+            media_url: None,
+            metadata: None,
+            platform_media: None,
+            settings: None,
+        }
+    }
+}
+///[optional] Platform-specific keys; facebook sets "page_id" and "page_name"
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct PostWithAuthorMetadata {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
 pub struct PlatformConstraintsResponse {
     pub data: PlatformConstraintsResponseData,
 }
@@ -2834,6 +3667,9 @@ pub struct MediaConstraints {
     ///Largest document the platform accepts, in bytes.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_document_size_bytes: Option<i64>,
+    ///Largest animated GIF the platform accepts, in bytes. Present when it differs from max_image_size_bytes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_gif_size_bytes: Option<i64>,
     ///0 = not supported
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_image_size_bytes: Option<i64>,
@@ -3967,7 +4803,7 @@ pub struct Interaction {
     pub author: Author,
     ///[always] Text may be empty for attachment-only or referral interactions
     pub content: Content,
-    ///[optional] SocialAPI.ai conversation ID; set on Facebook, Instagram, WhatsApp and Telegram DMs that belong to a conversation
+    ///[optional] SocialAPI.ai conversation ID; set on Facebook, Instagram, WhatsApp, Telegram and X DMs that belong to a conversation
     #[serde(skip_serializing_if = "Option::is_none")]
     pub conversation_id: Option<String>,
     ///[always] SocialAPI.ai interaction ID (sapi_cmt_/sapi_rev_/sapi_dm_/sapi_mnt_ prefix)
@@ -3982,7 +4818,7 @@ pub struct Interaction {
     pub permalink: Option<String>,
     ///[always]
     pub platform: Platform,
-    ///[optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook and WhatsApp dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI.ai interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
+    ///[optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook, WhatsApp and X dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI.ai interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub platform_id: Option<String>,
     ///[optional] Platform-native post ID; empty when not available
@@ -3993,7 +4829,7 @@ pub struct Interaction {
     pub post_id: Option<String>,
     ///[always]
     pub received_at: chrono::DateTime<chrono::Utc>,
-    ///[platform: instagram, facebook, whatsapp] Non-nil for echo/sent DM events; nil for all other interaction types
+    ///[platform: instagram, facebook, whatsapp, twitter] The person or account a sent DM went to. Set on dm.sent events, absent on the other interactions
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recipient: Option<Author>,
     ///[platform: telegram, instagram, facebook] The earlier message this DM replies to; same value as reply_to on the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Absent when the DM is not a reply
@@ -4129,22 +4965,22 @@ pub struct Post {
     pub account_id: String,
     ///[always] Post text body; may be empty for media-only posts
     pub caption: String,
-    ///[platform: instagram, facebook, tiktok, linkedin] Zero on other platforms
+    ///[platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
     pub comments_count: i64,
     ///[always] Platform-native post/video/media ID
     pub id: String,
-    ///[platform: instagram, facebook, tiktok, linkedin] Zero on other platforms
+    ///[platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
     pub like_count: i64,
-    ///[platform: instagram, facebook, threads, tiktok, youtube] Empty on linkedin and google
+    ///[platform: instagram, facebook, threads, tiktok, youtube, twitter] Empty on linkedin and google
     #[serde(skip_serializing_if = "Option::is_none")]
     pub media_type: Option<String>,
-    ///[platform: instagram, tiktok, youtube] Cover image or media URL; empty on facebook, threads, linkedin, google
+    ///[platform: instagram, tiktok, youtube, twitter] Cover image or media URL; empty on facebook, threads, linkedin, google
     #[serde(skip_serializing_if = "Option::is_none")]
     pub media_url: Option<String>,
     ///[optional] Platform-specific keys; facebook sets "page_id" and "page_name"
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<PostMetadata>,
-    ///[platform: instagram, facebook, threads, tiktok, youtube, google, linkedin]
+    ///[platform: instagram, facebook, threads, tiktok, youtube, google, linkedin, twitter]
     pub permalink: String,
     ///[always]
     pub platform: Platform,
@@ -4154,7 +4990,7 @@ pub struct Post {
     ///[platform: instagram, facebook] Settings the platform reports for the post
     #[serde(skip_serializing_if = "Option::is_none")]
     pub settings: Option<PostSettings>,
-    ///[platform: facebook, linkedin] Zero on other platforms
+    ///[platform: facebook, linkedin, twitter] Zero on other platforms. On X this counts the reposts
     pub shares_count: i64,
     ///[always]
     pub timestamp: chrono::DateTime<chrono::Utc>,
@@ -4489,6 +5325,9 @@ pub struct PostResponse {
     pub retry_count: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scheduled_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///The posts that follow this one in its thread, in order. Absent when the post has no thread. Send the list back in segments to keep the thread as it is.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub segments: Option<Vec<SegmentResponse>>,
     pub status: PostStatus,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub targets: Option<Vec<PostTargetResponse>>,
@@ -4526,9 +5365,31 @@ impl PostResponse {
             media_ids: None,
             published_at: None,
             scheduled_at: None,
+            segments: None,
             targets: None,
             title: None,
             visibility: None,
+        }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct SegmentResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub media: Option<Vec<MediaInput>>,
+    ///Deprecated: use media.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub media_ids: Option<Vec<String>>,
+    pub text: String,
+}
+impl SegmentResponse {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(text: String) -> Self {
+        Self {
+            text,
+            media: None,
+            media_ids: None,
         }
     }
 }
@@ -4720,6 +5581,9 @@ pub struct PostTargetMetricsResponse {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub interactions: Option<i64>,
     pub likes: i64,
+    ///Clicks on links in the post.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub link_clicks: Option<i64>,
     ///Actions taken on the account's profile after visiting it from the post. website_clicks, calls, directions, emails and texts break it down.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub profile_actions: Option<i64>,
@@ -4743,6 +5607,9 @@ pub struct PostTargetMetricsResponse {
     ///Total time all viewers spent watching the video, in milliseconds.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub total_watch_time_ms: Option<i64>,
+    ///Views of the video in the post. X counts the views of every post that contains the video.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub video_views: Option<i64>,
     ///Times the post was shown or played.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub views: Option<i64>,
@@ -4767,6 +5634,7 @@ impl PostTargetMetricsResponse {
             extra: None,
             follows: None,
             interactions: None,
+            link_clicks: None,
             profile_actions: None,
             profile_visits: None,
             reach: None,
@@ -4774,6 +5642,7 @@ impl PostTargetMetricsResponse {
             skip_rate: None,
             texts: None,
             total_watch_time_ms: None,
+            video_views: None,
             views: None,
             website_clicks: None,
         }
@@ -7491,7 +8360,7 @@ impl AsRef<str> for TargetDeleteOutcome {
 #[non_exhaustive]
 pub struct DMAttachmentInput {
     /**Caption is text shown with this attachment instead of as a separate message.
-Supported on WhatsApp (not on audio) and Telegram; ignored on platforms whose
+Supported on WhatsApp (not on audio), Telegram and X; ignored on platforms whose
 Send API has no caption, where an attachment is always a bare bubble.*/
     #[serde(skip_serializing_if = "Option::is_none")]
     pub caption: Option<String>,
@@ -7689,6 +8558,7 @@ pub enum WebhookEventType {
     ReviewReceived,
     ReviewUpdated,
     MentionReceived,
+    RepostReceived,
     AccountConnected,
     AccountDisconnected,
     AccountUpdated,
@@ -7726,6 +8596,7 @@ impl<'de> serde::Deserialize<'de> for WebhookEventType {
             "review.received" => Ok(WebhookEventType::ReviewReceived),
             "review.updated" => Ok(WebhookEventType::ReviewUpdated),
             "mention.received" => Ok(WebhookEventType::MentionReceived),
+            "repost.received" => Ok(WebhookEventType::RepostReceived),
             "account.connected" => Ok(WebhookEventType::AccountConnected),
             "account.disconnected" => Ok(WebhookEventType::AccountDisconnected),
             "account.updated" => Ok(WebhookEventType::AccountUpdated),
@@ -7768,6 +8639,7 @@ impl WebhookEventType {
             WebhookEventType::ReviewReceived => "review.received",
             WebhookEventType::ReviewUpdated => "review.updated",
             WebhookEventType::MentionReceived => "mention.received",
+            WebhookEventType::RepostReceived => "repost.received",
             WebhookEventType::AccountConnected => "account.connected",
             WebhookEventType::AccountDisconnected => "account.disconnected",
             WebhookEventType::AccountUpdated => "account.updated",
@@ -7946,7 +8818,7 @@ impl AsRef<str> for Weekday {
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
 pub struct CreatePostRequest {
-    ///FirstComment is auto-posted as the first comment after publishing (Instagram, Facebook, YouTube). Ignored by every other platform, and by Facebook Page Stories.
+    ///FirstComment is auto-posted as the first comment after publishing (Instagram, Facebook, YouTube, X). Ignored by every other platform, and by Facebook Page Stories. On X it is a reply to the post, at most 280 characters, and X bills it to your X app as a second post.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub first_comment: Option<String>,
     /**Media is the ordered, agnostic media list. Each item is a url, a media_id,
@@ -8007,7 +8879,7 @@ targets use board_id; page_id is also accepted as an alias, but supplying
 both is an error.*/
     #[serde(skip_serializing_if = "Option::is_none")]
     pub board_id: Option<String>,
-    ///FirstComment overrides the post-level first comment for this target.
+    ///FirstComment overrides the post-level first comment for this target. On X it is a reply to the post, and X bills it to your X app as a second post.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub first_comment: Option<String>,
     /**Media is the ordered, agnostic media list. Each item is a url, a media_id,
@@ -8083,7 +8955,7 @@ pub struct StaggerRequest {
 pub struct SegmentRequest {
     /**Media is the ordered, agnostic media list. Each item is a url, a media_id,
 or a platform_attachment_id; order and mixing are preserved. Supersedes media_ids.
-Currently ignored: X drops segment media, and Threads chaining is temporarily unavailable.*/
+Each post of an X thread takes the same media as a single X post: up to 20 photos, or one GIF or video.*/
     #[serde(skip_serializing_if = "Option::is_none")]
     pub media: Option<Vec<MediaInput>>,
     /**MediaIDs attach media to this segment.
@@ -8708,6 +9580,8 @@ pub struct InboxConversation {
     ///Capabilities is what you can send and do in this conversation.
     pub capabilities: ConversationCapabilities,
     pub created_at: chrono::DateTime<chrono::Utc>,
+    ///Encrypted is true for an X conversation that X encrypts: read and answer it in X. It is false for every other conversation.
+    pub encrypted: bool,
     pub id: String,
     pub last_message: String,
     pub last_message_at: Option<chrono::DateTime<chrono::Utc>>,
@@ -8732,6 +9606,7 @@ impl InboxConversation {
         account_id: String,
         capabilities: ConversationCapabilities,
         created_at: chrono::DateTime<chrono::Utc>,
+        encrypted: bool,
         id: String,
         last_message: String,
         last_message_at: Option<chrono::DateTime<chrono::Utc>>,
@@ -8750,6 +9625,7 @@ impl InboxConversation {
             account_id,
             capabilities,
             created_at,
+            encrypted,
             id,
             last_message,
             last_message_at,
@@ -8847,6 +9723,7 @@ pub struct ConversationCapabilities {
     pub mark_seen: bool,
     ///MaxAttachments is how many attachments one send can carry. Each is delivered as its own message.
     pub max_attachments: i64,
+    ///MaxTextLength is 0 when the platform encrypts the conversation, so it cannot be answered here.
     pub max_text_length: i64,
     ///ReactionEmojis lists the only emojis the platform accepts as a reaction. Null when any single emoji works.
     pub reaction_emojis: Option<Vec<String>>,
@@ -8981,6 +9858,9 @@ pub struct ConnectRequest {
     ///BrandID optionally specifies which brand to attach the account to. If omitted, a new brand is auto-created.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub brand_id: Option<String>,
+    ///ExtraPermissions are X permissions to request on top of permissions. Platform twitter only. They are requested only when you name them here, and a reconnect keeps the ones the account already holds. Valid values: bookmarks, lists, mutes, followers, likes, spaces.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub extra_permissions: Option<Vec<String>>,
     ///Email address of a person to invite as a manager of the Google Business Profile once it is connected. Platform google only. The Google login that connects must be an owner of the profile. A refused invitation does not fail the connection: read the result in manager_invite.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub manager_email: Option<String>,
@@ -9013,6 +9893,7 @@ impl ConnectRequest {
         Self {
             platform,
             brand_id: None,
+            extra_permissions: None,
             manager_email: None,
             metadata: None,
             onboarding: None,
@@ -9043,6 +9924,11 @@ impl ConnectRequestBuilder {
     #[doc = concat!("Set the optional `", "brand_id", "` request field.")]
     pub fn brand_id(mut self, brand_id: String) -> Self {
         self.value.brand_id = Some(brand_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "extra_permissions", "` request field.")]
+    pub fn extra_permissions(mut self, extra_permissions: Vec<String>) -> Self {
+        self.value.extra_permissions = Some(extra_permissions);
         self
     }
     #[doc = concat!("Set the optional `", "manager_email", "` request field.")]
@@ -13156,6 +14042,9 @@ pub struct Account {
     pub connection_type: Option<ConnectionType>,
     ///[always] The permissions this account can use right now: the requested permissions the platform supports, minus any the platform did not grant or has since refused. Uses the same names as permissions. An empty list when none apply
     pub effective_permissions: Option<Vec<String>>,
+    ///ExtraPermissions is present on X accounts only: the extra permissions this account holds, out of bookmarks, followers, likes, lists, mutes and spaces. An empty list when it holds none. To add one, connect the account again and name it in extra_permissions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub extra_permissions: Option<Vec<String>>,
     ///[always]
     pub id: String,
     ///[optional] Login id shared by accounts connected in the same authorization (facebook, google, linkedin)
@@ -13184,6 +14073,9 @@ pub struct Account {
     ///[optional] Profile picture URL
     #[serde(skip_serializing_if = "Option::is_none")]
     pub profile_picture_url: Option<String>,
+    ///RealtimeEventsEnabled is present on X accounts only: whether replies, mentions, quotes, reposts and messages reach you as they happen. Off by default. X bills your own X app $0.005 per reply, mention, quote or repost and $0.010 per message received, so turn it on with PATCH /v1/accounts/{account_id} only if you accept that cost.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub realtime_events_enabled: Option<bool>,
     ///[optional] Human-readable reason; only set when Status == "reconnect_required"
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reconnect_reason: Option<String>,
@@ -13218,12 +14110,14 @@ impl Account {
             username,
             bio: None,
             connection_type: None,
+            extra_permissions: None,
             login_id: None,
             manager_invite: None,
             metadata: None,
             page_name: None,
             post_series_enabled: None,
             profile_picture_url: None,
+            realtime_events_enabled: None,
             reconnect_reason: None,
         }
     }
@@ -13606,6 +14500,47 @@ impl AddGoogleManagerRequest {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
+pub struct AddTwitterBookmarkRequest {
+    ///Bookmark folder to add the post to.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub folder_id: Option<String>,
+    pub post_id: String,
+}
+impl AddTwitterBookmarkRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(post_id: String) -> Self {
+        Self { post_id, folder_id: None }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(post_id: String) -> AddTwitterBookmarkRequestBuilder {
+        AddTwitterBookmarkRequestBuilder::new(post_id)
+    }
+}
+///Dependency-free builder for [`AddTwitterBookmarkRequest`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct AddTwitterBookmarkRequestBuilder {
+    value: AddTwitterBookmarkRequest,
+}
+impl AddTwitterBookmarkRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(post_id: String) -> Self {
+        Self {
+            value: AddTwitterBookmarkRequest::new(post_id),
+        }
+    }
+    #[doc = concat!("Set the optional `", "folder_id", "` request field.")]
+    pub fn folder_id(mut self, folder_id: String) -> Self {
+        self.value.folder_id = Some(folder_id);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> AddTwitterBookmarkRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
 pub struct AssignLinkedInProfileRequest {
     pub brand_id: String,
 }
@@ -13837,6 +14772,60 @@ impl CreateSavedReplyParams {
     #[allow(clippy::too_many_arguments)]
     pub fn new(text: String, title: String) -> Self {
         Self { text, title }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct CreateTwitterListRequest {
+    ///At most 100 characters.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///1 to 25 characters.
+    pub name: String,
+    ///True to hide the List from everyone but its owner.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub private: Option<bool>,
+}
+impl CreateTwitterListRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(name: String) -> Self {
+        Self {
+            name,
+            description: None,
+            private: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(name: String) -> CreateTwitterListRequestBuilder {
+        CreateTwitterListRequestBuilder::new(name)
+    }
+}
+///Dependency-free builder for [`CreateTwitterListRequest`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateTwitterListRequestBuilder {
+    value: CreateTwitterListRequest,
+}
+impl CreateTwitterListRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(name: String) -> Self {
+        Self {
+            value: CreateTwitterListRequest::new(name),
+        }
+    }
+    #[doc = concat!("Set the optional `", "description", "` request field.")]
+    pub fn description(mut self, description: String) -> Self {
+        self.value.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional `", "private", "` request field.")]
+    pub fn private(mut self, private: bool) -> Self {
+        self.value.private = Some(private);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateTwitterListRequest {
+        self.value
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -14502,6 +15491,31 @@ impl TikTokAccountSummaryResponse {
         }
     }
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterRepostRequest {
+    ///The ID of the post on X.
+    pub post_id: String,
+}
+impl TwitterRepostRequest {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(post_id: String) -> Self {
+        Self { post_id }
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct TwitterUserIDRequest {
+    pub user_id: String,
+}
+impl TwitterUserIDRequest {
+    /// Construct this model with every required field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(user_id: String) -> Self {
+        Self { user_id }
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
 pub struct UnpublishRequest {
@@ -14512,7 +15526,7 @@ pub struct UnpublishRequest {
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
 pub struct UpdateAccountPermissionsRequest {
-    ///Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers; posts published through SocialAPI.ai are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
+    ///Permissions replaces the account's permissions. Required unless post_series_enabled or realtime_events_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers; posts published through SocialAPI.ai are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
@@ -14522,6 +15536,9 @@ pub struct UpdateAccountPermissionsRequest {
     ///PostSeriesEnabled turns daily post analytics history on or off for an X account. Off by default. X bills these post reads to your own X app. X accounts only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub post_series_enabled: Option<bool>,
+    ///RealtimeEventsEnabled turns real-time events on or off for an X account. Off by default. X bills your own X app $0.005 per reply, mention, quote or repost and $0.010 per direct message received. Turning it on needs the Bearer Token of that app saved in your X credentials. X accounts only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub realtime_events_enabled: Option<bool>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -14632,6 +15649,19 @@ pub struct UpdateSavedReplyParams {
     ///Constraint: minLength=1, maxLength=100
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct UpdateTwitterListRequest {
+    ///At most 100 characters.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///1 to 25 characters.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    ///True to hide the List from everyone but its owner.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub private: Option<bool>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
